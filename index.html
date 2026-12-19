@@ -755,9 +755,12 @@
         </div>
         <div class="sound-row">
           <strong style="font-size:13px;white-space:nowrap;">🗣️ Voice</strong>
-          <div class="row" style="flex:1;min-width:0;">
+          <div class="row" style="flex:1;min-width:0;flex-wrap:nowrap;gap:5px;">
             <select id="sel-voice" class="input studio-sel" aria-label="Announcement voice" style="flex:1;min-width:0;"></select>
-            <button id="btn-voice-prev" type="button" class="btn" title="Preview voice" aria-label="Preview announcement voice">▶</button>
+            <button id="btn-voice-prev" type="button" class="btn" title="Preview voice" aria-label="Preview announcement voice" style="padding:6px 9px;">▶</button>
+            <button id="btn-voice-up" type="button" class="btn" title="Upload custom MP3/M4A/WAV clip (max 1.5 MB)" aria-label="Upload custom audio clip" style="padding:6px 9px;">⬆</button>
+            <button id="btn-voice-clr" type="button" class="btn btn-danger hidden" title="Remove uploaded clip" aria-label="Remove uploaded audio clip" style="padding:6px 9px;">&times;</button>
+            <input id="in-voice-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac" class="hidden" aria-label="Upload custom voice audio clip" />
           </div>
         </div>
       </div>
@@ -1179,6 +1182,7 @@
         }
       }
       primeFallbackAudio();
+      primeStudioVoiceAudio();
       try {
         if ('speechSynthesis' in window && window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
@@ -1283,6 +1287,136 @@
 
     const playEvent = (cat, force = false) => playSoundDef(SOUND_DEFS[cat]?.opts[S.sounds[cat]], force);
 
+    const CUSTOM_VOICE_KEY = 'coop_classroom_voice_clip_v1';
+    const MAX_VOICE_CLIP_BYTES = 1500000;
+    const STUDIO_CLIP_SENTINEL = '__studio_clip__';
+    const VOICE_CLIP_URLS = {
+      timesUp: ['./audio/times-up.mp3'],
+      nextTurn: ['./audio/next-turn.mp3', './audio/times-up.mp3'],
+      newRound: ['./audio/new-round.mp3', './audio/times-up.mp3'],
+    };
+    let customVoiceClip = null;
+    let repoClipAvailable = false;
+    let studioVoiceAudio = null;
+    let studioVoicePrimed = false;
+
+    function loadCustomVoiceClip() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_VOICE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.dataUrl === 'string' && parsed.dataUrl.startsWith('data:audio/')) {
+          customVoiceClip = {
+            name: typeof parsed.name === 'string' ? parsed.name.trim().slice(0, 80) : 'Custom clip',
+            dataUrl: parsed.dataUrl,
+          };
+        }
+      } catch (_) {
+        customVoiceClip = null;
+      }
+    }
+    loadCustomVoiceClip();
+
+    function saveCustomVoiceClip(clip) {
+      customVoiceClip = clip;
+      try {
+        if (clip) localStorage.setItem(CUSTOM_VOICE_KEY, JSON.stringify(clip));
+        else localStorage.removeItem(CUSTOM_VOICE_KEY);
+        return true;
+      } catch (_) {
+        toast('Audio clip too large for browser storage — try a shorter MP3');
+        return false;
+      }
+    }
+
+    function primeStudioVoiceAudio() {
+      if (studioVoicePrimed || (!customVoiceClip && !repoClipAvailable)) return;
+      studioVoicePrimed = true;
+      try {
+        if (!silentWavUri) silentWavUri = makeWavDataUri(0, 0.05);
+        if (!studioVoiceAudio) {
+          studioVoiceAudio = new Audio();
+          studioVoiceAudio.preload = 'auto';
+          studioVoiceAudio.playsInline = true;
+        }
+        studioVoiceAudio.src = silentWavUri;
+        studioVoiceAudio.volume = 0.01;
+        const p = studioVoiceAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            try { studioVoiceAudio.pause(); studioVoiceAudio.currentTime = 0; } catch (_) {}
+          }).catch(() => { studioVoicePrimed = false; });
+        }
+      } catch (_) {
+        studioVoicePrimed = false;
+      }
+    }
+
+    function probeRepoVoiceClip() {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+      fetch('./audio/times-up.mp3', { method: 'HEAD' })
+        .then((res) => {
+          if (res && res.ok) {
+            repoClipAvailable = true;
+            const studioModal = $('m-studio');
+            if (studioModal && !studioModal.classList.contains('hidden')) renderVoiceSelect();
+          }
+        })
+        .catch(() => {});
+    }
+    probeRepoVoiceClip();
+
+    function stopStudioVoiceClip() {
+      if (!studioVoiceAudio) return;
+      try { studioVoiceAudio.pause(); studioVoiceAudio.currentTime = 0; } catch (_) {}
+    }
+
+    function tryPlayClipCandidates(urls, volScale, onAllFailed) {
+      if (!urls.length) { onAllFailed(); return; }
+      const [first, ...rest] = urls;
+      try {
+        if (!studioVoiceAudio) {
+          studioVoiceAudio = new Audio();
+          studioVoiceAudio.preload = 'auto';
+          studioVoiceAudio.playsInline = true;
+        }
+        let failed = false;
+        const failOnce = () => {
+          if (failed) return;
+          failed = true;
+          studioVoiceAudio.onerror = null;
+          tryPlayClipCandidates(rest, volScale, onAllFailed);
+        };
+        studioVoiceAudio.onerror = failOnce;
+        studioVoiceAudio.pause();
+        studioVoiceAudio.src = first;
+        studioVoiceAudio.currentTime = 0;
+        studioVoiceAudio.volume = Math.max(0.05, volScale);
+        const p = studioVoiceAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(failOnce);
+      } catch (_) {
+        onAllFailed();
+      }
+    }
+
+    function playAnnouncement(kind, fallbackText, force = false) {
+      if ((!S.soundOn || !S.voiceOn) && !force) return;
+      const volScale = Math.max(0, Math.min(1, (S.sounds.volume ?? 80) / 100));
+      if (volScale <= 0) return;
+      const selected = S.sounds.voiceName || '';
+      const wantsClip = selected === STUDIO_CLIP_SENTINEL || (!selected && (Boolean(customVoiceClip) || repoClipAvailable));
+      if (wantsClip) {
+        const candidates = [];
+        if (customVoiceClip && customVoiceClip.dataUrl) candidates.push(customVoiceClip.dataUrl);
+        if (repoClipAvailable && Array.isArray(VOICE_CLIP_URLS[kind])) candidates.push(...VOICE_CLIP_URLS[kind]);
+        if (candidates.length) {
+          tryPlayClipCandidates(candidates, volScale, () => speak(fallbackText, force));
+          return;
+        }
+      }
+      speak(fallbackText, force);
+    }
+
     const NOVELTY_VOICE_RE = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|eddy|espeak|flo|fred|good news|grandma|grandpa|hysterical|jester|junior|kathy|organ|pipe|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i;
 
     function scoreVoice(v) {
@@ -1334,13 +1468,23 @@
 
     function renderVoiceSelect() {
       const sel = $('sel-voice');
+      const clrBtn = $('btn-voice-clr');
+      if (clrBtn) clrBtn.classList.toggle('hidden', !customVoiceClip);
       if (!sel) return;
       const voices = getRankedEnglishVoices();
       const autoVoice = voices[0];
-      const autoLabel = autoVoice ? `Auto Best (${autoVoice.name.replace(/^Microsoft\s+/i, '').replace(/\s+Online\s+\(Natural\)\s*-\s*English.*$/i, ' Natural')})` : 'Auto (Best Available)';
+      let autoLabel = 'Auto (Best Available)';
+      if (customVoiceClip) autoLabel = `Auto: Custom Clip (${customVoiceClip.name})`;
+      else if (repoClipAvailable) autoLabel = 'Auto: Studio Clip (times-up.mp3)';
+      else if (autoVoice) autoLabel = `Auto Best (${autoVoice.name.replace(/^Microsoft\s+/i, '').replace(/\s+Online\s+\(Natural\)\s*-\s*English.*$/i, ' Natural')})`;
       const saved = S.sounds.voiceName || '';
-      const hasSaved = saved && voices.some((v) => v.name === saved);
-      sel.innerHTML = `<option value="" ${!saved ? 'selected' : ''}>${esc(autoLabel)}</option>` +
+      const hasSaved = !saved || saved === STUDIO_CLIP_SENTINEL || voices.some((v) => v.name === saved);
+      const clipLabel = customVoiceClip
+        ? `🎬 Custom Clip (${customVoiceClip.name})`
+        : (repoClipAvailable ? '🎬 Studio Clip (times-up.mp3)' : '🎬 Studio Clip (upload or add ./audio/times-up.mp3)');
+      sel.innerHTML =
+        `<option value="" ${!saved ? 'selected' : ''}>${esc(autoLabel)}</option>` +
+        `<option value="${STUDIO_CLIP_SENTINEL}" ${saved === STUDIO_CLIP_SENTINEL ? 'selected' : ''}>${esc(clipLabel)}</option>` +
         voices.map((v) => {
           const shortLbl = v.name
             .replace(/^Microsoft\s+/i, '')
@@ -2058,18 +2202,18 @@
       if (S.seat < S.seats) {
         S.seat += 1; S.timeLeft = S.dur;
         if (S.running) endAt = Date.now() + S.timeLeft * 1000;
-        if (fromEnd) { playEvent('turn'); setTimeout(() => speak("Time's up, next turn!"), 420); }
+        if (fromEnd) { playEvent('turn'); setTimeout(() => playAnnouncement('nextTurn', "Time's up, next turn!"), 420); }
         renderTimer();
       } else if (S.loop) {
         S.seat = 1; S.timeLeft = S.dur;
         if (S.running) endAt = Date.now() + S.timeLeft * 1000;
-        if (fromEnd) { playEvent('turn'); setTimeout(() => speak("Time's up, new round!"), 420); }
+        if (fromEnd) { playEvent('turn'); setTimeout(() => playAnnouncement('newRound', "Time's up, new round!"), 420); }
         renderTimer();
       } else {
         stopTimer(); renderTimer();
         if (fromEnd) {
           playEvent('round');
-          setTimeout(() => speak("Time's up!"), 520);
+          setTimeout(() => playAnnouncement('timesUp', "Time's up!"), 520);
           launchConfetti();
           openM('m-celeb');
         } else {
@@ -2636,7 +2780,7 @@
           try { await ctx.resume(); } catch (_) {}
         }
         playEvent('turn', true);
-        if (S.voiceOn) setTimeout(() => speak("Time's up!", true), 380);
+        if (S.voiceOn) setTimeout(() => playAnnouncement('timesUp', "Time's up!", true), 380);
         const st = $('snd-status'); st.classList.remove('hidden');
         if (ctx && ctx.state === 'running') { st.textContent = '✓ Web Audio Ready'; st.className = 'badge-ok'; }
         else { st.textContent = `Audio ${ctx ? ctx.state : 'unavailable'} — check mute switch`; st.className = 'badge-warn'; }
@@ -2648,8 +2792,51 @@
       $('btn-st-x').addEventListener('click', () => closeM('m-studio'));
       $('btn-st-done').addEventListener('click', () => closeM('m-studio'));
       $('in-vol').addEventListener('input', (e) => { S.sounds.volume = Number(e.target.value); $('vol-lbl').textContent = `${S.sounds.volume}%`; saveStore(); });
-      $('sel-voice').addEventListener('change', (e) => { S.sounds.voiceName = e.target.value; saveStore(); speak("Time's up!", true); });
-      $('btn-voice-prev').addEventListener('click', () => speak("Time's up! Great job, everyone.", true));
+      $('sel-voice').addEventListener('change', (e) => {
+        stopStudioVoiceClip();
+        S.sounds.voiceName = e.target.value;
+        saveStore();
+        playAnnouncement('timesUp', "Time's up!", true);
+      });
+      $('btn-voice-prev').addEventListener('click', () => {
+        stopStudioVoiceClip();
+        playAnnouncement('timesUp', "Time's up! Great job, everyone.", true);
+      });
+      $('btn-voice-up').addEventListener('click', () => $('in-voice-file').click());
+      $('btn-voice-clr').addEventListener('click', () => {
+        stopStudioVoiceClip();
+        saveCustomVoiceClip(null);
+        if (S.sounds.voiceName === STUDIO_CLIP_SENTINEL && !repoClipAvailable) {
+          S.sounds.voiceName = '';
+          saveStore();
+        }
+        renderVoiceSelect();
+        toast('Custom voice clip removed');
+      });
+      $('in-voice-file').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const okType = (file.type && file.type.startsWith('audio/')) || /\.(mp3|wav|m4a|ogg|aac)$/i.test(file.name);
+        if (!okType) { toast('Please choose an MP3, M4A, WAV, OGG, or AAC file'); return; }
+        if (file.size > MAX_VOICE_CLIP_BYTES) { toast('Clip must be under 1.5 MB (try a 1–4 second clip)'); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          if (!dataUrl.startsWith('data:audio/')) { toast('Could not read audio clip'); return; }
+          if (saveCustomVoiceClip({ name: file.name, dataUrl })) {
+            studioVoicePrimed = false;
+            primeStudioVoiceAudio();
+            S.sounds.voiceName = STUDIO_CLIP_SENTINEL;
+            saveStore();
+            renderVoiceSelect();
+            toast(`Loaded "${file.name}"`);
+            playAnnouncement('timesUp', "Time's up!", true);
+          }
+        };
+        reader.onerror = () => toast('Could not read audio file');
+        reader.readAsDataURL(file);
+      });
       $('btn-st-rst').addEventListener('click', () => { S.sounds = { ...DEFAULT_SOUNDS }; saveStore(); renderStudio(); playEvent('turn', true); toast('Sounds reset'); });
       $('btn-st-audio-reset').addEventListener('click', () => {
         // Recreate AudioContext synchronously inside click gesture so Safari unlocks it

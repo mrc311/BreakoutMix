@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coop-classroom-pwa-v6';
+const CACHE_NAME = 'coop-classroom-pwa-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -87,7 +87,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
-        if (res && res.ok) {
+        if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
         }
