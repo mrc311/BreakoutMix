@@ -255,6 +255,7 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       padding: 10px 12px; border-radius: 14px; background: var(--subtle); border: 1px solid var(--border);
     }
+    .studio-top-grid { display: flex; flex-direction: column; gap: 8px; }
     .studio-rows { display: flex; flex-direction: column; gap: 8px; }
     .studio-sel { min-width: 190px; }
     .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 10px; }
@@ -341,6 +342,12 @@
         padding: clamp(14px, 1.8dvh, 20px) 22px;
         gap: clamp(8px, 1.1dvh, 12px);
       }
+      #m-studio .studio-top-grid {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+        gap: clamp(6px, 0.9dvh, 10px);
+      }
+      #m-studio .studio-top-grid .sound-row { flex-wrap: nowrap; }
+      #m-studio .studio-top-grid .row { flex-wrap: nowrap; gap: 6px; min-width: 0; }
       #m-studio .studio-rows {
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: clamp(6px, 0.9dvh, 10px);
@@ -738,11 +745,20 @@
           <button type="button" class="btn" data-pack="arcade">🕹️ Retro Arcade</button>
         </div>
       </div>
-      <div class="sound-row">
-        <strong>🔊 Master Volume</strong>
-        <div class="row" style="flex:1;max-width:320px;">
-          <input id="in-vol" type="range" min="0" max="100" value="80" aria-label="Master volume" style="flex:1;accent-color:var(--accent);" />
-          <span id="vol-lbl" style="font-weight:800;min-width:38px;text-align:right;">80%</span>
+      <div class="studio-top-grid">
+        <div class="sound-row">
+          <strong style="font-size:13px;white-space:nowrap;">🔊 Master Volume</strong>
+          <div class="row" style="flex:1;max-width:260px;min-width:130px;">
+            <input id="in-vol" type="range" min="0" max="100" value="80" aria-label="Master volume" style="flex:1;accent-color:var(--accent);" />
+            <span id="vol-lbl" style="font-weight:800;min-width:36px;text-align:right;font-size:13px;">80%</span>
+          </div>
+        </div>
+        <div class="sound-row">
+          <strong style="font-size:13px;white-space:nowrap;">🗣️ Voice</strong>
+          <div class="row" style="flex:1;min-width:0;">
+            <select id="sel-voice" class="input studio-sel" aria-label="Announcement voice" style="flex:1;min-width:0;"></select>
+            <button id="btn-voice-prev" type="button" class="btn" title="Preview voice" aria-label="Preview announcement voice">▶</button>
+          </div>
         </div>
       </div>
       <div id="studio-rows" class="studio-rows"></div>
@@ -908,7 +924,7 @@
       },
     };
 
-    const DEFAULT_SOUNDS = { volume: 80, tick: 'woodblock', turn: 'bell', round: 'fanfare', roll: 'wheel', winner: 'fanfare' };
+    const DEFAULT_SOUNDS = { volume: 80, tick: 'woodblock', turn: 'bell', round: 'fanfare', roll: 'wheel', winner: 'fanfare', voiceName: '' };
     const SOUND_PACKS = {
       classic:  { tick: 'woodblock', turn: 'bell',     round: 'fanfare', roll: 'wheel',   winner: 'fanfare' },
       zen:      { tick: 'marimba',   turn: 'zen',      round: 'zenbowl', roll: 'pop',     winner: 'magic' },
@@ -1267,6 +1283,87 @@
 
     const playEvent = (cat, force = false) => playSoundDef(SOUND_DEFS[cat]?.opts[S.sounds[cat]], force);
 
+    const NOVELTY_VOICE_RE = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|eddy|espeak|flo|fred|good news|grandma|grandpa|hysterical|jester|junior|kathy|organ|pipe|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+
+    function scoreVoice(v) {
+      if (!v || !v.name) return -999;
+      const lang = String(v.lang || '').toLowerCase();
+      if (!lang.startsWith('en')) return -999;
+      const name = String(v.name);
+      if (NOVELTY_VOICE_RE.test(name)) return -500;
+      let score = lang === 'en-us' ? 20 : 10;
+      if (/natural|neural|premium/i.test(name)) score += 120;
+      else if (/enhanced/i.test(name)) score += 100;
+      if (/^google us english$/i.test(name)) score += 92;
+      else if (/^google uk english (female|male)$/i.test(name)) score += 84;
+      if (/microsoft (aria|jenny|ava|andrew|emma|brian|guy|sonia|libby|natasha|clara)/i.test(name)) score += 75;
+      if (/^(ava|zoe|allison|samantha|nicky|nathan|evan|susan|karen|moira|tessa|serena|daniel)\b/i.test(name)) score += 62;
+      if (v.localService === false && !/espeak/i.test(name)) score += 12;
+      if (/compact/i.test(name)) score -= 30;
+      if (v.default) score += 2;
+      return score;
+    }
+
+    function getRankedEnglishVoices() {
+      try {
+        if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') return [];
+        const all = window.speechSynthesis.getVoices() || [];
+        const seen = new Set();
+        return all
+          .filter((v) => v && v.name && scoreVoice(v) > -400)
+          .sort((a, b) => scoreVoice(b) - scoreVoice(a) || a.name.localeCompare(b.name))
+          .filter((v) => {
+            if (seen.has(v.name)) return false;
+            seen.add(v.name);
+            return true;
+          });
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function pickBestVoice() {
+      const voices = getRankedEnglishVoices();
+      if (!voices.length) return null;
+      if (S.sounds.voiceName) {
+        const chosen = voices.find((v) => v.name === S.sounds.voiceName);
+        if (chosen) return chosen;
+      }
+      return voices[0];
+    }
+
+    function renderVoiceSelect() {
+      const sel = $('sel-voice');
+      if (!sel) return;
+      const voices = getRankedEnglishVoices();
+      const autoVoice = voices[0];
+      const autoLabel = autoVoice ? `Auto Best (${autoVoice.name.replace(/^Microsoft\s+/i, '').replace(/\s+Online\s+\(Natural\)\s*-\s*English.*$/i, ' Natural')})` : 'Auto (Best Available)';
+      const saved = S.sounds.voiceName || '';
+      const hasSaved = saved && voices.some((v) => v.name === saved);
+      sel.innerHTML = `<option value="" ${!saved ? 'selected' : ''}>${esc(autoLabel)}</option>` +
+        voices.map((v) => {
+          const shortLbl = v.name
+            .replace(/^Microsoft\s+/i, '')
+            .replace(/\s+Online\s+\(Natural\)\s*-\s*English.*$/i, ' (Natural)')
+            .replace(/\s+-\s*English.*$/i, '');
+          const tag = /natural|neural|premium|enhanced/i.test(v.name) ? ' ★' : '';
+          return `<option value="${esc(v.name)}" ${saved === v.name ? 'selected' : ''}>${esc(shortLbl)}${tag}</option>`;
+        }).join('') +
+        (saved && !hasSaved ? `<option value="${esc(saved)}" selected>${esc(saved)} (unavailable here)</option>` : '');
+    }
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      const onVoicesReady = () => {
+        const studioModal = $('m-studio');
+        if (studioModal && !studioModal.classList.contains('hidden')) renderVoiceSelect();
+      };
+      try {
+        window.speechSynthesis.addEventListener('voiceschanged', onVoicesReady);
+      } catch (_) {
+        window.speechSynthesis.onvoiceschanged = onVoicesReady;
+      }
+    }
+
     function speak(text, force = false) {
       if ((!S.soundOn || !S.voiceOn) && !force) return;
       try {
@@ -1279,7 +1376,15 @@
           try {
             if (synth.paused) synth.resume();
             const u = new SpeechSynthesisUtterance(text);
-            u.rate = 1.05;
+            const voice = pickBestVoice();
+            if (voice) {
+              u.voice = voice;
+              u.lang = voice.lang || 'en-US';
+            } else {
+              u.lang = 'en-US';
+            }
+            u.rate = 0.96;
+            u.pitch = 1;
             u.volume = Math.max(0.1, Math.min(1, (S.sounds.volume ?? 80) / 100));
             activeUtterance = u;
             u.onend = () => { if (activeUtterance === u) activeUtterance = null; };
@@ -1346,6 +1451,7 @@
       const out = { ...DEFAULT_SOUNDS };
       if (!raw || typeof raw !== 'object') return out;
       out.volume = clampInt(raw.volume, 0, 100, DEFAULT_SOUNDS.volume);
+      if (typeof raw.voiceName === 'string') out.voiceName = raw.voiceName.trim().slice(0, 120);
       Object.keys(SOUND_DEFS).forEach((k) => {
         if (typeof raw[k] === 'string' && Object.prototype.hasOwnProperty.call(SOUND_DEFS[k].opts, raw[k])) {
           out[k] = raw[k];
@@ -1952,18 +2058,18 @@
       if (S.seat < S.seats) {
         S.seat += 1; S.timeLeft = S.dur;
         if (S.running) endAt = Date.now() + S.timeLeft * 1000;
-        if (fromEnd) { playEvent('turn'); setTimeout(() => speak("Time's up, next turn!"), 200); }
+        if (fromEnd) { playEvent('turn'); setTimeout(() => speak("Time's up, next turn!"), 420); }
         renderTimer();
       } else if (S.loop) {
         S.seat = 1; S.timeLeft = S.dur;
         if (S.running) endAt = Date.now() + S.timeLeft * 1000;
-        if (fromEnd) { playEvent('turn'); setTimeout(() => speak("Time's up, new round!"), 200); }
+        if (fromEnd) { playEvent('turn'); setTimeout(() => speak("Time's up, new round!"), 420); }
         renderTimer();
       } else {
         stopTimer(); renderTimer();
         if (fromEnd) {
           playEvent('round');
-          setTimeout(() => speak("Time's up!"), 200);
+          setTimeout(() => speak("Time's up!"), 520);
           launchConfetti();
           openM('m-celeb');
         } else {
@@ -1987,6 +2093,7 @@
     function renderStudio() {
       $('in-vol').value = S.sounds.volume;
       $('vol-lbl').textContent = `${S.sounds.volume}%`;
+      renderVoiceSelect();
       $('studio-rows').innerHTML = Object.entries(SOUND_DEFS).map(([k, cfg]) => `
         <div class="sound-row">
           <strong style="font-size:13px;">${esc(cfg.label)}</strong>
@@ -2529,7 +2636,7 @@
           try { await ctx.resume(); } catch (_) {}
         }
         playEvent('turn', true);
-        if (S.voiceOn) setTimeout(() => speak("Time's up!", true), 220);
+        if (S.voiceOn) setTimeout(() => speak("Time's up!", true), 380);
         const st = $('snd-status'); st.classList.remove('hidden');
         if (ctx && ctx.state === 'running') { st.textContent = '✓ Web Audio Ready'; st.className = 'badge-ok'; }
         else { st.textContent = `Audio ${ctx ? ctx.state : 'unavailable'} — check mute switch`; st.className = 'badge-warn'; }
@@ -2541,6 +2648,8 @@
       $('btn-st-x').addEventListener('click', () => closeM('m-studio'));
       $('btn-st-done').addEventListener('click', () => closeM('m-studio'));
       $('in-vol').addEventListener('input', (e) => { S.sounds.volume = Number(e.target.value); $('vol-lbl').textContent = `${S.sounds.volume}%`; saveStore(); });
+      $('sel-voice').addEventListener('change', (e) => { S.sounds.voiceName = e.target.value; saveStore(); speak("Time's up!", true); });
+      $('btn-voice-prev').addEventListener('click', () => speak("Time's up! Great job, everyone.", true));
       $('btn-st-rst').addEventListener('click', () => { S.sounds = { ...DEFAULT_SOUNDS }; saveStore(); renderStudio(); playEvent('turn', true); toast('Sounds reset'); });
       $('btn-st-audio-reset').addEventListener('click', () => {
         // Recreate AudioContext synchronously inside click gesture so Safari unlocks it
