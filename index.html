@@ -1418,8 +1418,11 @@
     function formatCloudError(err) {
       const code = err && err.code;
       const msg = (err && err.message) ? String(err.message) : 'Cloud sync error';
-      if (code === 'PGRST205' || code === '42P01' || msg.includes(SUPABASE_TABLE)) {
+      if (code === 'PGRST205' || code === '42P01') {
         return `Table "${SUPABASE_TABLE}" missing — run the SQL setup in Supabase.`;
+      }
+      if (code === '42501' || /permission denied|row-level security/i.test(msg)) {
+        return `Supabase permission/RLS error (${code || '42501'}) on "${SUPABASE_TABLE}" — check GRANT & RLS policies.`;
       }
       return msg;
     }
@@ -1592,6 +1595,40 @@
         toast(cloudStateMsg);
       }
     }
+
+    let lastAutoPullAt = 0;
+    async function autoPullCloudOnReturn() {
+      if (!sb || !currentUser || syncTimer || syncMeta.hasUnsyncedLocal || isApplyingCloud) return;
+      const now = Date.now();
+      if (now - lastAutoPullAt < 10000) return;
+      lastAutoPullAt = now;
+      try {
+        const { data, error } = await sb
+          .from(SUPABASE_TABLE)
+          .select('state, updated_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+        if (error || !data || !data.state) return;
+        const clean = sanitizeStore(data.state);
+        if (!clean) return;
+        const cloudMs = data.updated_at ? Date.parse(data.updated_at) : NaN;
+        const lastMs = syncMeta.lastCloudUpdatedAt ? Date.parse(syncMeta.lastCloudUpdatedAt) : NaN;
+        const cloudIsNewer = Number.isFinite(cloudMs) && (!Number.isFinite(lastMs) || cloudMs > lastMs);
+        if (!cloudIsNewer) return;
+        const localClean = sanitizeStore(getStorePayload());
+        if (canonicalStoreJson(clean) === canonicalStoreJson(localClean)) {
+          syncMeta.lastCloudUpdatedAt = data.updated_at;
+          saveSyncMeta();
+          return;
+        }
+        applyCloudPayload(clean, data.updated_at);
+        toast('Updated classes from cloud');
+      } catch (_) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) autoPullCloudOnReturn();
+    });
 
     // ==================== POPOVERS & MODALS ====================
     function clampPopover(popId, btnId) {
