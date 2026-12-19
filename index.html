@@ -633,7 +633,7 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
   <script>
   (() => {
     'use strict';
@@ -653,6 +653,13 @@
     let cloudStateMsg = '';
     let googleRawNonce = '';
     let googleWaitTimer = null;
+    let googleGsiInitialized = false;
+    let googleRenderedTheme = null;
+    let googleRenderedWidth = 0;
+    let googleCredentialBusy = false;
+    let authBusy = false;
+    const SYNC_META_KEY = 'coop_classroom_sync_meta_v1';
+    let syncMeta = { lastCloudUpdatedAt: null, hasUnsyncedLocal: false, ownerUserId: null };
 
     // ==================== CONSTANTS & DATA ====================
     const STORE_KEY = 'coop_classroom_v4';
@@ -1266,7 +1273,52 @@
       if (clean.noRepeats !== undefined) S.noRepeats = clean.noRepeats;
     }
 
+    function loadSyncMeta() {
+      try {
+        const raw = localStorage.getItem(SYNC_META_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            syncMeta = {
+              lastCloudUpdatedAt: typeof parsed.lastCloudUpdatedAt === 'string' ? parsed.lastCloudUpdatedAt : null,
+              hasUnsyncedLocal: Boolean(parsed.hasUnsyncedLocal),
+              ownerUserId: typeof parsed.ownerUserId === 'string' ? parsed.ownerUserId : null,
+            };
+            return;
+          }
+        }
+      } catch (_) {}
+      syncMeta = { lastCloudUpdatedAt: null, hasUnsyncedLocal: false, ownerUserId: null };
+    }
+
+    function saveSyncMeta() {
+      try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch (_) {}
+    }
+
+    function canonicalStoreJson(clean) {
+      if (!clean) return '';
+      return JSON.stringify({
+        theme: clean.theme,
+        sounds: clean.sounds,
+        customTpls: clean.customTpls,
+        classes: clean.classes,
+        classId: clean.classId,
+        dur: clean.dur,
+        seats: clean.seats,
+        loop: clean.loop,
+        soundOn: clean.soundOn,
+        voiceOn: clean.voiceOn,
+        abSplit: clean.abSplit,
+        noRepeats: clean.noRepeats,
+      });
+    }
+
+    function cancelPendingCloudSave() {
+      if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+    }
+
     function loadStore() {
+      loadSyncMeta();
       try {
         const raw = localStorage.getItem(STORE_KEY);
         if (raw) {
@@ -1297,7 +1349,12 @@
           toast('Warning: could not save changes to browser storage');
         }
       }
-      if (!skipCloud && !isApplyingCloud) scheduleCloudSave();
+      if (!skipCloud && !isApplyingCloud) {
+        syncMeta.hasUnsyncedLocal = true;
+        if (currentUser) syncMeta.ownerUserId = currentUser.id;
+        saveSyncMeta();
+        scheduleCloudSave();
+      }
     }
 
     function setAuthMsg(text, ok = false) {
@@ -1369,15 +1426,21 @@
 
     async function pushCloudState(silent = true) {
       if (!sb || !currentUser) return false;
+      cancelPendingCloudSave();
+      const updatedAt = new Date().toISOString();
       try {
         const { error } = await sb
           .from(SUPABASE_TABLE)
           .upsert({
             user_id: currentUser.id,
             state: getStorePayload(),
-            updated_at: new Date().toISOString(),
+            updated_at: updatedAt,
           }, { onConflict: 'user_id' });
         if (error) throw error;
+        syncMeta.lastCloudUpdatedAt = updatedAt;
+        syncMeta.hasUnsyncedLocal = false;
+        syncMeta.ownerUserId = currentUser.id;
+        saveSyncMeta();
         cloudStateMsg = `Synced at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
         updateAccountUI();
         if (!silent) toast('Synced to cloud');
@@ -1392,7 +1455,7 @@
 
     function scheduleCloudSave() {
       if (!sb || !currentUser) return;
-      if (syncTimer) clearTimeout(syncTimer);
+      cancelPendingCloudSave();
       cloudStateMsg = 'Syncing changes...';
       updateAccountUI();
       syncTimer = setTimeout(() => {
@@ -1401,8 +1464,33 @@
       }, 800);
     }
 
+    function applyCloudPayload(clean, updatedAt) {
+      isApplyingCloud = true;
+      try {
+        stopTimer();
+        applyLoadedStore(clean);
+        S.activeTpl = null;
+        resetGroupState(true);
+        saveStore(true);
+        syncPrefsUI();
+        applyTheme(S.theme, true);
+        renderTimer();
+        renderGroupsTab();
+        renderTplUI();
+        syncMeta.lastCloudUpdatedAt = typeof updatedAt === 'string' ? updatedAt : null;
+        syncMeta.hasUnsyncedLocal = false;
+        syncMeta.ownerUserId = currentUser ? currentUser.id : null;
+        saveSyncMeta();
+      } finally {
+        isApplyingCloud = false;
+      }
+      cloudStateMsg = `Synced at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+      updateAccountUI();
+    }
+
     async function pullCloudState(showToast = false) {
       if (!sb || !currentUser) return;
+      cancelPendingCloudSave();
       try {
         const { data, error } = await sb
           .from(SUPABASE_TABLE)
@@ -1411,6 +1499,14 @@
           .maybeSingle();
         if (error) throw error;
         if (!data || !data.state) {
+          if (syncMeta.ownerUserId && syncMeta.ownerUserId !== currentUser.id) {
+            const uploadLocal = window.confirm('This browser has classes saved from a different account.\n\nClick OK to upload them to this account, or Cancel to keep your cloud account empty for now.');
+            if (!uploadLocal) {
+              cloudStateMsg = 'Cloud account empty — local data not uploaded.';
+              updateAccountUI();
+              return;
+            }
+          }
           await pushCloudState(!showToast);
           return;
         }
@@ -1419,28 +1515,81 @@
           await pushCloudState(!showToast);
           return;
         }
-        isApplyingCloud = true;
-        try {
-          stopTimer();
-          applyLoadedStore(clean);
-          S.activeTpl = null;
-          resetGroupState(true);
-          saveStore(true);
-          syncPrefsUI();
-          applyTheme(S.theme);
-          renderTimer();
-          renderGroupsTab();
-          renderTplUI();
-        } finally {
-          isApplyingCloud = false;
+        const localClean = sanitizeStore(getStorePayload());
+        const cloudDiffers = canonicalStoreJson(clean) !== canonicalStoreJson(localClean);
+        const sameOwnerUnsynced = syncMeta.hasUnsyncedLocal && (!syncMeta.ownerUserId || syncMeta.ownerUserId === currentUser.id);
+        if (sameOwnerUnsynced && cloudDiffers) {
+          const useCloud = window.confirm('You have unsynced local changes on this device, and different classes exist in the cloud.\n\nClick OK to load your cloud data (replaces local changes), or Cancel to keep this device\'s changes and overwrite the cloud.');
+          if (!useCloud) {
+            await pushCloudState(!showToast);
+            return;
+          }
         }
-        cloudStateMsg = `Synced at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
-        updateAccountUI();
+        applyCloudPayload(clean, data.updated_at);
         if (showToast) toast('Loaded classes from cloud');
       } catch (err) {
         cloudStateMsg = formatCloudError(err);
         updateAccountUI();
         if (showToast) toast(cloudStateMsg);
+      }
+    }
+
+    async function syncNow() {
+      if (!sb || !currentUser) return;
+      cancelPendingCloudSave();
+      try {
+        const { data, error } = await sb
+          .from(SUPABASE_TABLE)
+          .select('state, updated_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data || !data.state) {
+          await pushCloudState(false);
+          return;
+        }
+        const clean = sanitizeStore(data.state);
+        if (!clean) {
+          await pushCloudState(false);
+          return;
+        }
+        const localClean = sanitizeStore(getStorePayload());
+        const cloudDiffers = canonicalStoreJson(clean) !== canonicalStoreJson(localClean);
+        if (!cloudDiffers) {
+          syncMeta.lastCloudUpdatedAt = typeof data.updated_at === 'string' ? data.updated_at : syncMeta.lastCloudUpdatedAt;
+          syncMeta.hasUnsyncedLocal = false;
+          syncMeta.ownerUserId = currentUser.id;
+          saveSyncMeta();
+          cloudStateMsg = `Synced at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+          updateAccountUI();
+          toast('Already up to date');
+          return;
+        }
+        const cloudMs = data.updated_at ? Date.parse(data.updated_at) : NaN;
+        const lastMs = syncMeta.lastCloudUpdatedAt ? Date.parse(syncMeta.lastCloudUpdatedAt) : NaN;
+        const cloudIsNewer = Number.isFinite(cloudMs) && (!Number.isFinite(lastMs) || cloudMs > lastMs);
+        if (cloudIsNewer && !syncMeta.hasUnsyncedLocal) {
+          applyCloudPayload(clean, data.updated_at);
+          toast('Loaded newer classes from cloud');
+          return;
+        }
+        if (syncMeta.hasUnsyncedLocal && !cloudIsNewer && Number.isFinite(lastMs)) {
+          await pushCloudState(false);
+          return;
+        }
+        const msg = cloudIsNewer
+          ? 'Both this device and the cloud have changes.\n\nClick OK to load the newer cloud data (replaces local changes), or Cancel to overwrite the cloud with this device\'s changes.'
+          : 'This device and the cloud have different data.\n\nClick OK to load the cloud data, or Cancel to push this device\'s changes to the cloud.';
+        if (window.confirm(msg)) {
+          applyCloudPayload(clean, data.updated_at);
+          toast('Loaded classes from cloud');
+        } else {
+          await pushCloudState(false);
+        }
+      } catch (err) {
+        cloudStateMsg = formatCloudError(err);
+        updateAccountUI();
+        toast(cloudStateMsg);
       }
     }
 
@@ -1465,7 +1614,8 @@
         modalFocusStack[id] = document.activeElement;
       }
       el.classList.remove('hidden');
-      const focusTarget = el.querySelector('input:not(.hidden), button:not(.hidden), select:not(.hidden)');
+      const focusTarget = el.querySelector('input:not(.hidden):not([disabled]), select:not(.hidden):not([disabled]), textarea:not(.hidden):not([disabled]), button:not(.hidden):not([disabled]):not([aria-label^="Close"])')
+        || el.querySelector('button:not(.hidden):not([disabled])');
       if (focusTarget && id !== 'm-class') setTimeout(() => focusTarget.focus({ preventScroll: true }), 20);
     }
     function closeM(id) {
@@ -1474,6 +1624,10 @@
       const wasOpen = !el.classList.contains('hidden');
       el.classList.add('hidden');
       if (id === 'm-class') S.mcMode = null;
+      if (id === 'm-auth' && googleWaitTimer) {
+        clearTimeout(googleWaitTimer);
+        googleWaitTimer = null;
+      }
       if (id === 'm-spot') {
         if (spotIv) { clearInterval(spotIv); spotIv = null; }
         S.spotBusy = false;
@@ -1496,10 +1650,10 @@
     }
 
     // ==================== THEMES ====================
-    function applyTheme(id) {
+    function applyTheme(id, skipSave = false) {
       S.theme = THEMES.some((t) => t.id === id) ? id : 'light';
       document.documentElement.setAttribute('data-theme', S.theme);
-      saveStore();
+      if (!skipSave) saveStore();
       $('theme-list').innerHTML = THEMES.map((t) => `
         <button type="button" class="theme-opt ${S.theme === t.id ? 'active' : ''}" data-th="${t.id}">
           <span class="row" style="gap:8px;"><span class="swatch" style="background:${t.swatch};"></span><span>${t.name}</span></span>
@@ -2071,19 +2225,32 @@
       $('btn-sync-now').addEventListener('click', async () => {
         $('pop-account').classList.add('hidden');
         $('btn-account').setAttribute('aria-expanded', 'false');
-        if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
-        await pushCloudState(false);
+        await syncNow();
       });
       $('btn-sign-out').addEventListener('click', async () => {
         $('pop-account').classList.add('hidden');
         $('btn-account').setAttribute('aria-expanded', 'false');
         if (!sb) return;
-        if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+        if (syncTimer || syncMeta.hasUnsyncedLocal) {
+          const flushed = await pushCloudState(true);
+          if (!flushed && !window.confirm('Could not sync your latest changes to the cloud. Sign out anyway?')) {
+            return;
+          }
+        }
+        cancelPendingCloudSave();
+        if (googleWaitTimer) { clearTimeout(googleWaitTimer); googleWaitTimer = null; }
+        try {
+          if (window.google && window.google.accounts && window.google.accounts.id && typeof window.google.accounts.id.disableAutoSelect === 'function') {
+            window.google.accounts.id.disableAutoSelect();
+          }
+        } catch (_) {}
         await sb.auth.signOut();
         currentUser = null;
+        googleCredentialBusy = false;
+        googleRawNonce = '';
         cloudStateMsg = '';
         updateAccountUI();
-        toast('Signed out');
+        toast('Signed out (local copy kept in this browser)');
       });
       $('btn-sound').addEventListener('click', () => {
         S.soundOn = !S.soundOn;
@@ -2292,10 +2459,16 @@
         return true;
       };
       const setAuthBusy = (busy) => {
-        ['btn-auth-google', 'btn-auth-in', 'btn-auth-up'].forEach((id) => { $(id).disabled = busy; });
+        authBusy = busy;
+        ['btn-auth-google', 'btn-auth-in', 'btn-auth-up', 'auth-email', 'auth-pass'].forEach((id) => { $(id).disabled = busy; });
+        const wrap = $('g-signin-wrap');
+        if (wrap) {
+          wrap.style.pointerEvents = busy ? 'none' : '';
+          wrap.style.opacity = busy ? '0.6' : '';
+        }
       };
       const handleSignIn = async () => {
-        if (!requireSb()) return;
+        if (authBusy || !requireSb()) return;
         const email = $('auth-email').value.trim();
         const password = $('auth-pass').value;
         if (!email || !password) { setAuthMsg('Enter your email and password.'); return; }
@@ -2314,7 +2487,7 @@
         }
       };
       const handleSignUp = async () => {
-        if (!requireSb()) return;
+        if (authBusy || !requireSb()) return;
         const email = $('auth-email').value.trim();
         const password = $('auth-pass').value;
         if (!email || password.length < 6) { setAuthMsg('Enter a valid email and a password of at least 6 characters.'); return; }
@@ -2346,10 +2519,12 @@
         return { raw, hashed };
       };
       const handleGoogleCredential = async (response) => {
+        if (googleCredentialBusy || authBusy) return;
         if (!requireSb() || !response || !response.credential) {
           setAuthMsg('Google sign-in did not return a credential.');
           return;
         }
+        googleCredentialBusy = true;
         setAuthBusy(true);
         setAuthMsg('Signing in with Google...', true);
         try {
@@ -2358,21 +2533,30 @@
             token: response.credential,
             nonce: googleRawNonce || undefined,
           });
-          if (error) { setAuthMsg(error.message); initGoogleSignIn(); return; }
+          if (error) {
+            setAuthMsg(error.message);
+            googleCredentialBusy = false;
+            initGoogleSignIn(0, true);
+            return;
+          }
+          googleRawNonce = '';
           setAuthMsg('Signed in!', true);
           closeM('m-auth');
           toast('Signed in with Google — syncing classes');
         } catch (err) {
           setAuthMsg(err && err.message ? err.message : 'Google sign-in failed.');
-          initGoogleSignIn();
+          googleCredentialBusy = false;
+          initGoogleSignIn(0, true);
         } finally {
+          googleCredentialBusy = false;
           setAuthBusy(false);
         }
       };
-      const initGoogleSignIn = async (attempt = 0) => {
+      const initGoogleSignIn = async (attempt = 0, forceReinit = false) => {
         const wrap = $('g-signin-wrap');
         const fallbackBtn = $('btn-auth-google');
         if (!wrap || !fallbackBtn || !sb || !GOOGLE_CLIENT_ID || !window.crypto || !window.crypto.subtle) return;
+        if (googleCredentialBusy) return;
         if (!window.google || !window.google.accounts || !window.google.accounts.id) {
           wrap.classList.add('hidden');
           fallbackBtn.classList.remove('hidden');
@@ -2380,33 +2564,41 @@
             if (googleWaitTimer) clearTimeout(googleWaitTimer);
             googleWaitTimer = setTimeout(() => {
               googleWaitTimer = null;
-              if (!$('m-auth').classList.contains('hidden')) initGoogleSignIn(attempt + 1);
+              if (!$('m-auth').classList.contains('hidden')) initGoogleSignIn(attempt + 1, forceReinit);
             }, 250);
           }
           return;
         }
         try {
-          const { raw, hashed } = await makeGoogleNonce();
-          googleRawNonce = raw;
-          window.google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: handleGoogleCredential,
-            nonce: hashed,
-            ux_mode: 'popup',
-          });
+          const needsInit = forceReinit || !googleGsiInitialized || !googleRawNonce;
+          if (needsInit) {
+            const { raw, hashed } = await makeGoogleNonce();
+            googleRawNonce = raw;
+            window.google.accounts.id.initialize({
+              client_id: GOOGLE_CLIENT_ID,
+              callback: handleGoogleCredential,
+              nonce: hashed,
+              ux_mode: 'popup',
+            });
+            googleGsiInitialized = true;
+          }
           const modalEl = $('m-auth').querySelector('.modal');
           const avail = modalEl ? Math.round(modalEl.clientWidth - 48) : 320;
           const btnWidth = Math.max(220, Math.min(380, avail || 320));
-          const isDark = S.theme === 'dark' || S.theme === 'space';
-          wrap.innerHTML = '';
-          window.google.accounts.id.renderButton(wrap, {
-            type: 'standard',
-            theme: isDark ? 'filled_black' : 'outline',
-            size: 'large',
-            text: 'continue_with',
-            shape: 'rectangular',
-            width: btnWidth,
-          });
+          const btnTheme = (S.theme === 'dark' || S.theme === 'space') ? 'filled_black' : 'outline';
+          if (needsInit || !wrap.childElementCount || googleRenderedTheme !== btnTheme || googleRenderedWidth !== btnWidth) {
+            wrap.innerHTML = '';
+            window.google.accounts.id.renderButton(wrap, {
+              type: 'standard',
+              theme: btnTheme,
+              size: 'large',
+              text: 'continue_with',
+              shape: 'rectangular',
+              width: btnWidth,
+            });
+            googleRenderedTheme = btnTheme;
+            googleRenderedWidth = btnWidth;
+          }
           wrap.classList.remove('hidden');
           fallbackBtn.classList.add('hidden');
         } catch (_) {
@@ -2462,7 +2654,7 @@
 
       // Initial Render
       syncPrefsUI();
-      applyTheme(S.theme);
+      applyTheme(S.theme, true);
       renderTimer();
       renderGroupsTab();
       renderTplUI();
