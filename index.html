@@ -137,6 +137,16 @@
 
     /* ==================== TAB 1: TURN TIMER ==================== */
     .timer-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .timer-stage, .timer-side { display: contents; }
+    .t-tip { font-size: 12px; font-weight: 600; text-align: center; }
+    .active-tpl { order: 1; }
+    .banners { order: 2; }
+    .ring-box { order: 3; }
+    #t-seats { order: 4; }
+    .t-controls { order: 5; }
+    .t-tip { order: 6; }
+    .quick-tpls { order: 7; }
+    .timer-side .collapsible { order: 8; }
     .active-tpl {
       width: 100%; max-width: 820px; padding: 11px 16px; border-radius: 16px;
       background: var(--card); border: 2px solid var(--accent);
@@ -148,11 +158,11 @@
     .turn-big { font-size: clamp(26px, 4vw, 38px); font-weight: 900; line-height: 1.1; }
     .turn-next { font-size: clamp(19px, 3vw, 26px); font-weight: 900; margin-top: 2px; }
 
-    .ring-box { position: relative; width: 286px; height: 286px; display: flex; align-items: center; justify-content: center; }
+    .ring-box { position: relative; width: min(286px, 72vw); height: min(286px, 72vw); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-prog { transition: stroke-dashoffset .25s linear, stroke .25s ease; }
     .ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .digits { font-size: 66px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; }
+    .digits { font-size: clamp(50px, 16vw, 66px); font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; }
     .t-state { margin-top: 6px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
 
     .seat-pill {
@@ -258,6 +268,127 @@
     }
     .print-only { display: none; }
 
+    .setup-grid { display: flex; flex-direction: column; gap: 12px; }
+    .setup-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .setup-divider { padding-top: 10px; border-top: 1px solid var(--border); }
+    .action-bar { padding: 14px 18px; }
+
+    @media (min-width: 1024px) and (min-height: 600px) {
+      html, body { height: 100dvh; overflow: hidden; }
+      .header-in {
+        max-width: 1840px; padding: 7px clamp(14px, 1.8vw, 28px);
+        flex-wrap: nowrap;
+      }
+      .brand-logo { width: 32px; height: 32px; font-size: 16px; }
+      .brand-title { font-size: 17px; }
+      .tab-btn { padding: 7px 16px; font-size: 14px; }
+      .utils { flex-wrap: nowrap; }
+
+      main {
+        max-width: 1840px; flex: 1; min-height: 0; overflow: auto;
+        padding: clamp(8px, 1.2dvh, 14px) clamp(14px, 1.8vw, 28px);
+        display: flex; flex-direction: column;
+      }
+
+      /* Tab 1: Two-column 16:9 Smartboard Turn Timer */
+      .timer-wrap {
+        flex: 1; min-height: 0; height: 100%;
+        display: grid; grid-template-columns: minmax(340px, 1fr) minmax(440px, 1.05fr);
+        align-items: center; gap: clamp(18px, 3vw, 48px);
+      }
+      .timer-stage {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: clamp(10px, 1.8dvh, 22px); min-width: 0; min-height: 0;
+      }
+      .timer-side {
+        display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+        gap: clamp(8px, 1.4dvh, 16px); min-width: 0; min-height: 0;
+      }
+      .timer-stage > *, .timer-side > * { order: initial; }
+      .ring-box {
+        width: clamp(220px, min(46dvh, 30vw), 430px);
+        height: clamp(220px, min(46dvh, 30vw), 430px);
+      }
+      .digits { font-size: clamp(58px, min(11.5dvh, 7.5vw), 112px); }
+      .t-state { font-size: clamp(12px, 1.6dvh, 16px); margin-top: 8px; }
+      .seat-pill { padding: clamp(7px, 1dvh, 11px) clamp(14px, 1.3vw, 22px); font-size: clamp(13px, 1.1vw, 16px); }
+      .t-controls .btn-lg { padding: clamp(11px, 1.5dvh, 16px) clamp(20px, 2vw, 32px); font-size: clamp(16px, 1.4vw, 21px); }
+
+      .active-tpl, .banners, .quick-tpls, .timer-side .collapsible { max-width: none; }
+      .active-tpl { padding: clamp(8px, 1.1dvh, 12px) 16px; }
+      .banners { grid-template-columns: 1fr; gap: clamp(8px, 1.2dvh, 14px); }
+      .banner { padding: clamp(12px, 1.9dvh, 24px) clamp(16px, 1.8vw, 28px); }
+      .turn-big { font-size: clamp(30px, min(5.4dvh, 3.6vw), 56px); }
+      .turn-next { font-size: clamp(20px, min(3.4dvh, 2.2vw), 34px); }
+      .quick-tpls { justify-content: flex-start; }
+      .tpl-chip { padding: 5px 11px; font-size: 12px; }
+      .timer-side .col-head { padding: clamp(9px, 1.2dvh, 13px) 16px; font-size: 14px; }
+      .timer-side .col-body { padding: clamp(10px, 1.3dvh, 15px) 16px; gap: clamp(8px, 1.2dvh, 12px); }
+
+      /* Tab 2: Full-viewport 16:9 Smartboard Group Selector */
+      .groups-wrap {
+        flex: 1; min-height: 0; height: 100%;
+        gap: clamp(6px, 1dvh, 11px);
+      }
+      .groups-wrap > .bar, .groups-wrap > .collapsible, .groups-wrap > .warn-bar { flex-shrink: 0; }
+      .bar, .action-bar { padding: clamp(6px, 0.9dvh, 10px) 14px; flex-wrap: nowrap; }
+      .action-bar .row { flex-wrap: nowrap; gap: 6px; }
+      .action-bar .btn, .action-bar .seg-btn { padding: 6px 10px; font-size: 12.5px; white-space: nowrap; }
+      .action-bar #btn-make { padding: 7px 14px !important; font-size: 13.5px !important; }
+      .action-bar .chk { font-size: 12.5px; white-space: nowrap; gap: 5px; }
+      .groups-wrap .col-head { padding: clamp(6px, 0.9dvh, 10px) 14px; font-size: 14px; }
+      .groups-wrap .col-body { padding: clamp(8px, 1.1dvh, 12px) 14px; gap: 8px; max-height: 36dvh; overflow-y: auto; }
+      .setup-grid {
+        display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 8px 18px; align-items: start;
+      }
+      .setup-divider { padding-top: 8px; }
+      .groups-wrap .chips { gap: 5px; }
+      .groups-wrap .s-chip { padding: 4px 8px; font-size: 12px; border-radius: 8px; }
+      .groups-wrap .roles-grid { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 6px; }
+      .groups-wrap .role-box { padding: 5px 8px; border-radius: 9px; }
+      .groups-wrap .role-box input[type="text"] { font-size: 12.5px; }
+      .roster-ta { min-height: 82px; max-height: 150px; padding: 8px; font-size: 13px; }
+      .warn-bar { padding: 6px 12px; font-size: 12px; }
+
+      .groups-grid {
+        flex: 1; min-height: 0; overflow-y: auto;
+        grid-template-columns: repeat(var(--gcols, 3), minmax(0, 1fr));
+        grid-auto-rows: minmax(0, 1fr);
+        gap: clamp(8px, 1.1dvh, 13px);
+        align-content: stretch;
+      }
+      .groups-grid.is-empty { grid-template-columns: 1fr; grid-auto-rows: auto; align-content: center; }
+      .g-card {
+        padding: clamp(9px, 1.2dvh, 14px) clamp(11px, 1.1vw, 16px);
+        gap: clamp(5px, 0.8dvh, 9px);
+        min-height: 0; overflow: hidden;
+      }
+      .g-head { padding-bottom: clamp(4px, 0.6dvh, 7px); flex-shrink: 0; }
+      .g-title { font-size: clamp(15px, min(2.1dvh, 1.3vw), 22px); }
+      .g-head .pill { padding: 3px 9px; font-size: 11px; }
+      .m-list { flex: 1; min-height: 0; justify-content: flex-start; gap: clamp(4px, 0.65dvh, 7px); overflow-y: auto; }
+      .m-row { padding: clamp(4px, 0.75dvh, 8px) clamp(8px, 0.8vw, 11px); border-radius: 10px; }
+      .m-name { font-size: clamp(12.5px, min(1.85dvh, 1.15vw), 18px); }
+      .ab { width: clamp(20px, 2.3dvh, 25px); height: clamp(20px, 2.3dvh, 25px); font-size: 11px; }
+      .r-tag { padding: 2px 7px; font-size: clamp(10px, 0.75vw, 12px); }
+
+      /* Extra-dense polish when 3+ rows of groups are shown on 16:9 */
+      .groups-grid[data-rows="3"] .g-card,
+      .groups-grid[data-rows="4"] .g-card { padding: 7px 10px; gap: 4px; }
+      .groups-grid[data-rows="3"] .g-title,
+      .groups-grid[data-rows="4"] .g-title { font-size: clamp(14px, 1.8dvh, 18px); }
+      .groups-grid[data-rows="3"] .m-row,
+      .groups-grid[data-rows="4"] .m-row { padding: 3px 7px; }
+      .groups-grid[data-rows="3"] .m-name,
+      .groups-grid[data-rows="4"] .m-name { font-size: clamp(12px, 1.55dvh, 15px); }
+    }
+
+    @media (min-width: 1024px) and (max-width: 1279px) and (min-height: 600px) {
+      .action-bar { flex-wrap: wrap; }
+      .action-bar .row { flex-wrap: wrap; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
@@ -278,12 +409,12 @@
 
     @media print {
       @page { margin: 0.5in; }
-      body { background: #fff !important; background-image: none !important; color: #000 !important; display: block; }
-      header, #panel-timer, .bar, .collapsible, #ka-warn, .popover, .backdrop, .confetti, .toast, #btn-print { display: none !important; }
-      main { max-width: none; padding: 0; }
-      #panel-groups { display: block !important; }
+      html, body { height: auto !important; overflow: visible !important; background: #fff !important; background-image: none !important; color: #000 !important; display: block !important; }
+      header, #panel-timer, .bar, .action-bar, .collapsible, #ka-warn, .popover, .backdrop, .confetti, .toast, #btn-print { display: none !important; }
+      main { max-width: none; padding: 0; height: auto !important; overflow: visible !important; display: block !important; }
+      #panel-groups { display: block !important; height: auto !important; }
       .print-only { display: block !important; margin: 0 0 14px; font-size: 20px; font-weight: 900; color: #000; border-bottom: 2px solid #000; padding-bottom: 6px; }
-      .groups-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+      .groups-grid { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; grid-auto-rows: auto !important; gap: 12px !important; overflow: visible !important; }
       .g-card { background: #fff !important; color: #000 !important; border: 1.5px solid #334155 !important; border-radius: 12px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; padding: 12px !important; }
       .g-head { border-bottom: 1px solid #94a3b8 !important; }
       .m-row { background: #f1f5f9 !important; border: 1px solid #cbd5e1; color: #000 !important; }
@@ -319,80 +450,84 @@
   <main>
     <!-- ==================== TAB 1: TURN TIMER ==================== -->
     <section id="panel-timer" class="timer-wrap" role="tabpanel" aria-labelledby="tab-timer">
-      <div id="active-tpl" class="active-tpl hidden">
-        <div style="font-weight:800;font-size:14px;">
-          <span>📋 Active Template: </span><span id="active-tpl-name"></span>
-        </div>
-        <button id="btn-dismiss-tpl" type="button" class="btn" style="padding:3px 9px;" aria-label="Dismiss active template">&times;</button>
-      </div>
-
-      <div class="banners">
-        <div class="card banner banner-now">
-          <div>
-            <div class="label-xs">Current Turn</div>
-            <div id="t-now" class="turn-big">Seat 1's Turn</div>
+      <div class="timer-stage">
+        <div class="ring-box">
+          <svg class="ring-svg" viewBox="0 0 300 300" aria-hidden="true">
+            <circle cx="150" cy="150" r="132" fill="none" stroke="var(--ring-track)" stroke-width="18"></circle>
+            <circle id="t-ring" class="ring-prog" cx="150" cy="150" r="132" fill="none" stroke="var(--ring-ok)" stroke-width="18" stroke-linecap="round" stroke-dasharray="829.38" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ring-mid">
+            <div id="t-digits" class="digits">0:30</div>
+            <div id="t-state" class="t-state" aria-live="polite">Ready</div>
           </div>
-          <span id="t-badge" class="pill">Seat 1 of 4</span>
         </div>
-        <div class="card banner">
-          <div class="label-xs">Up Next</div>
-          <div id="t-next" class="turn-next">Up Next: Seat 2</div>
+
+        <div id="t-seats" class="row" style="justify-content:center;"></div>
+
+        <div class="row t-controls" style="justify-content:center;">
+          <button id="btn-t-toggle" type="button" class="btn btn-primary btn-lg" style="min-width:155px;">Start</button>
+          <button id="btn-t-next" type="button" class="btn btn-lg">Next Turn ⏭</button>
+          <button id="btn-t-reset" type="button" class="btn btn-lg">Reset</button>
         </div>
+        <div class="muted t-tip">Tip: Press <kbd>Space</kbd> to Start / Pause</div>
       </div>
 
-      <div class="ring-box">
-        <svg class="ring-svg" viewBox="0 0 300 300" aria-hidden="true">
-          <circle cx="150" cy="150" r="132" fill="none" stroke="var(--ring-track)" stroke-width="18"></circle>
-          <circle id="t-ring" class="ring-prog" cx="150" cy="150" r="132" fill="none" stroke="var(--ring-ok)" stroke-width="18" stroke-linecap="round" stroke-dasharray="829.38" stroke-dashoffset="0"></circle>
-        </svg>
-        <div class="ring-mid">
-          <div id="t-digits" class="digits">0:30</div>
-          <div id="t-state" class="t-state" aria-live="polite">Ready</div>
+      <div class="timer-side">
+        <div id="active-tpl" class="active-tpl hidden">
+          <div style="font-weight:800;font-size:14px;">
+            <span>📋 Active Template: </span><span id="active-tpl-name"></span>
+          </div>
+          <button id="btn-dismiss-tpl" type="button" class="btn" style="padding:3px 9px;" aria-label="Dismiss active template">&times;</button>
         </div>
-      </div>
 
-      <div id="t-seats" class="row" style="justify-content:center;"></div>
-
-      <div class="row" style="justify-content:center;">
-        <button id="btn-t-toggle" type="button" class="btn btn-primary btn-lg" style="min-width:155px;">Start</button>
-        <button id="btn-t-next" type="button" class="btn btn-lg">Next Turn ⏭</button>
-        <button id="btn-t-reset" type="button" class="btn btn-lg">Reset</button>
-      </div>
-      <div class="muted" style="font-size:12px;font-weight:600;">Tip: Press <kbd>Space</kbd> to Start / Pause</div>
-
-      <div id="quick-tpls" class="quick-tpls"></div>
-
-      <div class="card collapsible">
-        <button id="btn-t-settings" type="button" class="col-head" aria-expanded="true" aria-controls="t-set-body">
-          <span>⚙️ Timer Settings & Sound Studio</span><span id="t-set-chev" aria-hidden="true">▾</span>
-        </button>
-        <div id="t-set-body" class="col-body">
-          <div class="grid-2">
+        <div class="banners">
+          <div class="card banner banner-now">
             <div>
-              <div class="label-xs" style="margin-bottom:7px;">Turn Duration (seconds)</div>
-              <div class="row">
-                <button type="button" class="btn" data-dur="15">15s</button>
-                <button type="button" class="btn" data-dur="30">30s</button>
-                <button type="button" class="btn" data-dur="45">45s</button>
-                <button type="button" class="btn" data-dur="60">60s</button>
-                <button type="button" class="btn" data-dur="90">90s</button>
-                <input id="in-dur" type="number" min="5" max="3600" value="30" class="input" aria-label="Turn duration in seconds" style="width:76px;text-align:center;" />
+              <div class="label-xs">Current Turn</div>
+              <div id="t-now" class="turn-big">Seat 1's Turn</div>
+            </div>
+            <span id="t-badge" class="pill">Seat 1 of 4</span>
+          </div>
+          <div class="card banner">
+            <div class="label-xs">Up Next</div>
+            <div id="t-next" class="turn-next">Up Next: Seat 2</div>
+          </div>
+        </div>
+
+        <div id="quick-tpls" class="quick-tpls"></div>
+
+        <div class="card collapsible">
+          <button id="btn-t-settings" type="button" class="col-head" aria-expanded="true" aria-controls="t-set-body">
+            <span>⚙️ Timer Settings & Sound Studio</span><span id="t-set-chev" aria-hidden="true">▾</span>
+          </button>
+          <div id="t-set-body" class="col-body">
+            <div class="grid-2">
+              <div>
+                <div class="label-xs" style="margin-bottom:7px;">Turn Duration (seconds)</div>
+                <div class="row">
+                  <button type="button" class="btn" data-dur="15">15s</button>
+                  <button type="button" class="btn" data-dur="30">30s</button>
+                  <button type="button" class="btn" data-dur="45">45s</button>
+                  <button type="button" class="btn" data-dur="60">60s</button>
+                  <button type="button" class="btn" data-dur="90">90s</button>
+                  <input id="in-dur" type="number" min="5" max="3600" value="30" class="input" aria-label="Turn duration in seconds" style="width:76px;text-align:center;" />
+                </div>
+              </div>
+              <div>
+                <div class="label-xs" style="margin-bottom:7px;">Group Size (2–6 Seats)</div>
+                <div id="t-size-row" class="row"></div>
               </div>
             </div>
-            <div>
-              <div class="label-xs" style="margin-bottom:7px;">Group Size (2–6 Seats)</div>
-              <div id="t-size-row" class="row"></div>
-            </div>
-          </div>
-          <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);">
-            <div class="row" style="gap:16px;">
-              <label class="chk"><input id="chk-loop" type="checkbox" /><span>Auto-loop rounds</span></label>
-              <label class="chk"><input id="chk-voice" type="checkbox" checked /><span>Say "Time's up!"</span></label>
-            </div>
-            <div class="row">
-              <button id="btn-studio" type="button" class="btn btn-primary">🎵 Sound Studio</button>
-              <button id="btn-test-snd" type="button" class="btn">🔔 Test Sound</button>
-              <span id="snd-status" class="hidden" aria-live="polite"></span>
+            <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);">
+              <div class="row" style="gap:16px;">
+                <label class="chk"><input id="chk-loop" type="checkbox" /><span>Auto-loop rounds</span></label>
+                <label class="chk"><input id="chk-voice" type="checkbox" checked /><span>Say "Time's up!"</span></label>
+              </div>
+              <div class="row">
+                <button id="btn-studio" type="button" class="btn btn-primary">🎵 Sound Studio</button>
+                <button id="btn-test-snd" type="button" class="btn">🔔 Test Sound</button>
+                <span id="snd-status" class="hidden" aria-live="polite"></span>
+              </div>
             </div>
           </div>
         </div>
@@ -419,60 +554,62 @@
           <span>📋 Setup: Attendance, Roster, Roles & Keep-Apart</span><span id="setup-chev" aria-hidden="true">▾</span>
         </button>
         <div id="setup-body" class="col-body">
-          <div>
-            <div class="row-between" style="margin-bottom:9px;">
-              <span class="label-xs">Click any student to toggle Present / Absent</span>
-              <div class="row">
-                <button id="btn-all-pres" type="button" class="btn">Mark All Present</button>
-                <button id="btn-edit-ros" type="button" class="btn btn-primary">Edit / Paste Roster</button>
+          <div class="setup-grid">
+            <div class="setup-col">
+              <div class="row-between">
+                <span class="label-xs">Click any student to toggle Present / Absent</span>
+                <div class="row">
+                  <button id="btn-all-pres" type="button" class="btn">Mark All Present</button>
+                  <button id="btn-edit-ros" type="button" class="btn btn-primary">Edit / Paste Roster</button>
+                </div>
+              </div>
+              <div id="att-chips" class="chips"></div>
+              <div id="ros-wrap" class="hidden">
+                <textarea id="ros-ta" class="roster-ta" aria-label="Student roster, one name per line" placeholder="One student name per line..."></textarea>
+                <div class="row" style="justify-content:flex-end;margin-top:8px;">
+                  <button id="btn-ros-cancel" type="button" class="btn">Cancel</button>
+                  <button id="btn-ros-save" type="button" class="btn btn-primary">Save Roster</button>
+                </div>
               </div>
             </div>
-            <div id="att-chips" class="chips"></div>
-            <div id="ros-wrap" class="hidden" style="margin-top:10px;">
-              <textarea id="ros-ta" class="roster-ta" aria-label="Student roster, one name per line" placeholder="One student name per line..."></textarea>
-              <div class="row" style="justify-content:flex-end;margin-top:8px;">
-                <button id="btn-ros-cancel" type="button" class="btn">Cancel</button>
-                <button id="btn-ros-save" type="button" class="btn btn-primary">Save Roster</button>
+
+            <div class="setup-col">
+              <div>
+                <div class="row-between" style="margin-bottom:6px;">
+                  <span class="label-xs">Group Roles</span>
+                  <button id="btn-role-add" type="button" class="btn" style="padding:4px 9px;font-size:12px;">+ Add Role</button>
+                </div>
+                <div id="roles-ed" class="roles-grid"></div>
               </div>
-            </div>
-          </div>
 
-          <div style="padding-top:10px;border-top:1px solid var(--border);">
-            <div class="row-between" style="margin-bottom:7px;">
-              <span class="label-xs">Group Roles</span>
-              <button id="btn-role-add" type="button" class="btn" style="padding:5px 10px;font-size:12px;">+ Add Role</button>
-            </div>
-            <div id="roles-ed" class="roles-grid"></div>
-          </div>
-
-          <div style="padding-top:10px;border-top:1px solid var(--border);">
-            <button id="btn-ka" type="button" class="btn" style="background:transparent;border:none;padding:0;" aria-expanded="false" aria-controls="ka-drawer">
-              <span id="ka-lbl">🔒 Keep-Apart Rules (0)</span><span id="ka-chev" aria-hidden="true">▸</span>
-            </button>
-            <div id="ka-drawer" class="ka-box hidden">
-              <div class="row">
-                <select id="ka-a" class="input" aria-label="First student to keep apart" style="flex:1;min-width:130px;"></select>
-                <strong aria-hidden="true">≠</strong>
-                <select id="ka-b" class="input" aria-label="Second student to keep apart" style="flex:1;min-width:130px;"></select>
-                <button id="btn-ka-add" type="button" class="btn btn-primary">Add Rule</button>
-                <button id="btn-ka-clr" type="button" class="btn btn-danger">Clear All</button>
+              <div class="setup-divider">
+                <div class="row-between">
+                  <button id="btn-ka" type="button" class="btn" style="background:transparent;border:none;padding:0;" aria-expanded="false" aria-controls="ka-drawer">
+                    <span id="ka-lbl">🔒 Keep-Apart Rules (0)</span><span id="ka-chev" aria-hidden="true">▸</span>
+                  </button>
+                  <div class="row">
+                    <button id="btn-export" type="button" class="btn" style="padding:5px 9px;font-size:12px;">⬇ Export JSON</button>
+                    <button id="btn-import" type="button" class="btn" style="padding:5px 9px;font-size:12px;">⬆ Import JSON</button>
+                    <input id="in-import-json" type="file" accept="application/json,.json" class="hidden" aria-label="Import JSON backup file" />
+                  </div>
+                </div>
+                <div id="ka-drawer" class="ka-box hidden">
+                  <div class="row">
+                    <select id="ka-a" class="input" aria-label="First student to keep apart" style="flex:1;min-width:110px;"></select>
+                    <strong aria-hidden="true">≠</strong>
+                    <select id="ka-b" class="input" aria-label="Second student to keep apart" style="flex:1;min-width:110px;"></select>
+                    <button id="btn-ka-add" type="button" class="btn btn-primary">Add Rule</button>
+                    <button id="btn-ka-clr" type="button" class="btn btn-danger">Clear All</button>
+                  </div>
+                  <div id="ka-chips" class="row"></div>
+                </div>
               </div>
-              <div id="ka-chips" class="row"></div>
-            </div>
-          </div>
-
-          <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);">
-            <span class="label-xs">Backup & Restore</span>
-            <div class="row">
-              <button id="btn-export" type="button" class="btn">⬇ Export JSON</button>
-              <button id="btn-import" type="button" class="btn">⬆ Import JSON</button>
-              <input id="in-import-json" type="file" accept="application/json,.json" class="hidden" aria-label="Import JSON backup file" />
             </div>
           </div>
         </div>
       </div>
 
-      <div class="card bar row-between">
+      <div class="card bar action-bar row-between">
         <div class="row">
           <div class="seg">
             <span class="label-xs" style="padding:0 6px;">Size</span>
@@ -2038,9 +2175,18 @@
       const cls = getCls();
       $('print-title').textContent = cls && S.groups.length ? `${cls.name} — Cooperative Groups (${S.groups.length})` : '';
       if (!S.groups.length) {
+        grid.classList.add('is-empty');
+        grid.style.removeProperty('--gcols');
+        grid.removeAttribute('data-rows');
         grid.innerHTML = `<div class="card empty-box">Click <strong>Make Groups</strong> above to randomly assign present students into cooperative groups.</div>`;
         return;
       }
+      grid.classList.remove('is-empty');
+      const gCount = S.groups.length;
+      const gCols = gCount <= 4 ? gCount : (gCount <= 6 ? 3 : (gCount <= 8 ? 4 : (gCount <= 10 ? 5 : (gCount <= 12 ? 4 : (gCount <= 15 ? 5 : 6)))));
+      const gRows = Math.ceil(gCount / gCols);
+      grid.style.setProperty('--gcols', String(gCols));
+      grid.setAttribute('data-rows', String(gRows));
       const roles = cls.roles.filter((r) => r.enabled).map((r) => r.name);
       grid.innerHTML = S.groups.map((g) => {
         const rolePool = roles.length
