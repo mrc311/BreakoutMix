@@ -496,8 +496,10 @@
 
   <div id="pop-account" class="popover hidden" role="dialog" aria-label="Account">
     <div class="label-xs" style="padding:4px 6px;">Account & Sync</div>
-    <div style="padding:6px;font-size:12px;" class="muted"><strong>Local Only Mode</strong><br/>Classes saved in this browser.</div>
+    <div id="acc-status" style="padding:6px;font-size:12px;" class="muted"><strong>Local Only Mode</strong><br/>Classes saved in this browser.</div>
     <button id="btn-open-auth" type="button" class="btn btn-primary" style="width:100%;">Sign In / Cloud Setup</button>
+    <button id="btn-sync-now" type="button" class="btn hidden" style="width:100%;">↻ Sync Now</button>
+    <button id="btn-sign-out" type="button" class="btn hidden" style="width:100%;">Sign Out</button>
   </div>
 
   <!-- ==================== MODALS ==================== -->
@@ -604,8 +606,8 @@
         <h3 id="auth-title" class="m-title">Teacher Account</h3>
         <button id="btn-auth-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Teacher Account">&times;</button>
       </div>
-      <div class="warn-bar">
-        <strong>Local Only Mode</strong> — paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> in the script to enable cloud sync. Everything works 100% locally right now.
+      <div id="auth-warn-bar" class="warn-bar">
+        <strong>Cloud Sync Ready</strong> — sign in or create an account to save and sync your classes across devices. Everything also stays saved locally.
       </div>
       <button id="btn-auth-google" type="button" class="btn" style="padding:10px;">Continue with Google</button>
       <input id="auth-email" type="email" class="input" aria-label="Email address" placeholder="teacher@school.edu" style="padding:10px;" />
@@ -620,13 +622,23 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
   (() => {
     'use strict';
 
-    // ==================== SUPABASE PLACEHOLDERS ====================
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    // ==================== SUPABASE CONFIG ====================
+    const SUPABASE_URL = 'https://gupamdeqtzsckhhcawpd.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_xQapxBhTJsY7MTeSNEzspw_fTq-Lee_';
+    const SUPABASE_TABLE = 'coop_classroom_state';
+    const hasSupabaseCfg = /^https?:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes('YOUR_SUPABASE') && Boolean(SUPABASE_ANON_KEY) && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
+    const sb = (hasSupabaseCfg && window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    let currentUser = null;
+    let syncTimer = null;
+    let isApplyingCloud = false;
+    let cloudStateMsg = '';
 
     // ==================== CONSTANTS & DATA ====================
     const STORE_KEY = 'coop_classroom_v4';
@@ -1251,21 +1263,170 @@
       seedClasses();
     }
 
-    function saveStore() {
+    function getStorePayload() {
+      return {
+        theme: S.theme, sounds: S.sounds, customTpls: S.customTpls,
+        classes: S.classes, classId: S.classId,
+        dur: S.dur, seats: S.seats, loop: S.loop,
+        soundOn: S.soundOn, voiceOn: S.voiceOn,
+        abSplit: S.abSplit, noRepeats: S.noRepeats,
+      };
+    }
+
+    function saveStore(skipCloud = false) {
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify({
-          theme: S.theme, sounds: S.sounds, customTpls: S.customTpls,
-          classes: S.classes, classId: S.classId,
-          dur: S.dur, seats: S.seats, loop: S.loop,
-          soundOn: S.soundOn, voiceOn: S.voiceOn,
-          abSplit: S.abSplit, noRepeats: S.noRepeats,
-        }));
+        localStorage.setItem(STORE_KEY, JSON.stringify(getStorePayload()));
       } catch (_) {
         const now = Date.now();
         if (now - lastSaveWarn > 10000) {
           lastSaveWarn = now;
           toast('Warning: could not save changes to browser storage');
         }
+      }
+      if (!skipCloud && !isApplyingCloud) scheduleCloudSave();
+    }
+
+    function setAuthMsg(text, ok = false) {
+      const m = $('auth-msg');
+      if (!m) return;
+      if (!text) { m.classList.add('hidden'); m.textContent = ''; return; }
+      m.textContent = text;
+      m.className = ok ? 'badge-ok' : 'badge-warn';
+      m.classList.remove('hidden');
+    }
+
+    function updateAccountUI() {
+      const lbl = $('acc-lbl');
+      const status = $('acc-status');
+      const warnBar = $('auth-warn-bar');
+      const openBtn = $('btn-open-auth');
+      const syncBtn = $('btn-sync-now');
+      const outBtn = $('btn-sign-out');
+      if (!lbl || !status) return;
+      if (!sb) {
+        lbl.textContent = 'Sign In / Local';
+        status.innerHTML = '<strong>Local Only Mode</strong><br/>Could not connect to Supabase client.';
+        if (warnBar) {
+          warnBar.innerHTML = '<strong>Local Only Mode</strong> — Supabase client is unavailable right now. Everything works 100% locally.';
+        }
+        openBtn.classList.remove('hidden');
+        syncBtn.classList.add('hidden');
+        outBtn.classList.add('hidden');
+        return;
+      }
+      if (currentUser) {
+        const email = currentUser.email || 'Signed In';
+        const shortName = email.length > 18 ? email.split('@')[0].slice(0, 16) : email;
+        lbl.textContent = shortName;
+        status.textContent = '';
+        const strong = document.createElement('strong');
+        strong.textContent = email;
+        status.appendChild(strong);
+        status.appendChild(document.createElement('br'));
+        const note = document.createElement('span');
+        note.textContent = cloudStateMsg || 'Cloud sync enabled.';
+        status.appendChild(note);
+        if (warnBar) {
+          warnBar.textContent = `Signed in as ${email}. ${cloudStateMsg || 'Changes sync automatically.'}`;
+        }
+        openBtn.classList.add('hidden');
+        syncBtn.classList.remove('hidden');
+        outBtn.classList.remove('hidden');
+      } else {
+        lbl.textContent = 'Sign In';
+        status.innerHTML = '<strong>Not Signed In</strong><br/>Classes saved in this browser. Sign in to sync.';
+        if (warnBar) {
+          warnBar.innerHTML = '<strong>Cloud Sync Ready</strong> — sign in or create an account to sync classes across devices. Everything also stays saved locally.';
+        }
+        openBtn.classList.remove('hidden');
+        syncBtn.classList.add('hidden');
+        outBtn.classList.add('hidden');
+      }
+    }
+
+    function formatCloudError(err) {
+      const code = err && err.code;
+      const msg = (err && err.message) ? String(err.message) : 'Cloud sync error';
+      if (code === 'PGRST205' || code === '42P01' || msg.includes(SUPABASE_TABLE)) {
+        return `Table "${SUPABASE_TABLE}" missing — run the SQL setup in Supabase.`;
+      }
+      return msg;
+    }
+
+    async function pushCloudState(silent = true) {
+      if (!sb || !currentUser) return false;
+      try {
+        const { error } = await sb
+          .from(SUPABASE_TABLE)
+          .upsert({
+            user_id: currentUser.id,
+            state: getStorePayload(),
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'user_id' });
+        if (error) throw error;
+        cloudStateMsg = `Synced at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+        updateAccountUI();
+        if (!silent) toast('Synced to cloud');
+        return true;
+      } catch (err) {
+        cloudStateMsg = formatCloudError(err);
+        updateAccountUI();
+        if (!silent) toast(cloudStateMsg);
+        return false;
+      }
+    }
+
+    function scheduleCloudSave() {
+      if (!sb || !currentUser) return;
+      if (syncTimer) clearTimeout(syncTimer);
+      cloudStateMsg = 'Syncing changes...';
+      updateAccountUI();
+      syncTimer = setTimeout(() => {
+        syncTimer = null;
+        pushCloudState(true);
+      }, 800);
+    }
+
+    async function pullCloudState(showToast = false) {
+      if (!sb || !currentUser) return;
+      try {
+        const { data, error } = await sb
+          .from(SUPABASE_TABLE)
+          .select('state, updated_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data || !data.state) {
+          await pushCloudState(!showToast);
+          return;
+        }
+        const clean = sanitizeStore(data.state);
+        if (!clean) {
+          await pushCloudState(!showToast);
+          return;
+        }
+        isApplyingCloud = true;
+        try {
+          stopTimer();
+          applyLoadedStore(clean);
+          S.activeTpl = null;
+          resetGroupState(true);
+          saveStore(true);
+          syncPrefsUI();
+          applyTheme(S.theme);
+          renderTimer();
+          renderGroupsTab();
+          renderTplUI();
+        } finally {
+          isApplyingCloud = false;
+        }
+        cloudStateMsg = `Synced at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+        updateAccountUI();
+        if (showToast) toast('Loaded classes from cloud');
+      } catch (err) {
+        cloudStateMsg = formatCloudError(err);
+        updateAccountUI();
+        if (showToast) toast(cloudStateMsg);
       }
     }
 
@@ -1889,7 +2050,25 @@
       $('btn-open-auth').addEventListener('click', () => {
         $('pop-account').classList.add('hidden');
         $('btn-account').setAttribute('aria-expanded', 'false');
+        setAuthMsg('');
         openM('m-auth');
+      });
+      $('btn-sync-now').addEventListener('click', async () => {
+        $('pop-account').classList.add('hidden');
+        $('btn-account').setAttribute('aria-expanded', 'false');
+        if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+        await pushCloudState(false);
+      });
+      $('btn-sign-out').addEventListener('click', async () => {
+        $('pop-account').classList.add('hidden');
+        $('btn-account').setAttribute('aria-expanded', 'false');
+        if (!sb) return;
+        if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+        await sb.auth.signOut();
+        currentUser = null;
+        cloudStateMsg = '';
+        updateAccountUI();
+        toast('Signed out');
       });
       $('btn-sound').addEventListener('click', () => {
         S.soundOn = !S.soundOn;
@@ -2093,14 +2272,75 @@
       $('btn-mc-cancel').addEventListener('click', () => closeM('m-class'));
       $('btn-mc-ok').addEventListener('click', confirmClassM);
       $('btn-auth-x').addEventListener('click', () => closeM('m-auth'));
-      const showAuthNotice = () => {
-        const m = $('auth-msg');
-        m.textContent = SUPABASE_URL.includes('YOUR_SUPABASE') ? 'Local Only Mode — paste your Supabase keys in the script to enable cloud login.' : 'Supabase keys detected.';
-        m.className = 'badge-warn'; m.classList.remove('hidden');
+      const requireSb = () => {
+        if (!sb) { setAuthMsg('Supabase client unavailable — check your internet connection.'); return false; }
+        return true;
       };
-      $('btn-auth-google').addEventListener('click', showAuthNotice);
-      $('btn-auth-in').addEventListener('click', showAuthNotice);
-      $('btn-auth-up').addEventListener('click', showAuthNotice);
+      const setAuthBusy = (busy) => {
+        ['btn-auth-google', 'btn-auth-in', 'btn-auth-up'].forEach((id) => { $(id).disabled = busy; });
+      };
+      const handleSignIn = async () => {
+        if (!requireSb()) return;
+        const email = $('auth-email').value.trim();
+        const password = $('auth-pass').value;
+        if (!email || !password) { setAuthMsg('Enter your email and password.'); return; }
+        setAuthBusy(true);
+        setAuthMsg('Signing in...', true);
+        try {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) { setAuthMsg(error.message); return; }
+          setAuthMsg('Signed in!', true);
+          closeM('m-auth');
+          toast('Signed in — syncing classes');
+        } catch (err) {
+          setAuthMsg(err && err.message ? err.message : 'Sign-in failed.');
+        } finally {
+          setAuthBusy(false);
+        }
+      };
+      const handleSignUp = async () => {
+        if (!requireSb()) return;
+        const email = $('auth-email').value.trim();
+        const password = $('auth-pass').value;
+        if (!email || password.length < 6) { setAuthMsg('Enter a valid email and a password of at least 6 characters.'); return; }
+        setAuthBusy(true);
+        setAuthMsg('Creating account...', true);
+        try {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) { setAuthMsg(error.message); return; }
+          if (data && data.session) {
+            setAuthMsg('Account created!', true);
+            closeM('m-auth');
+            toast('Account created — syncing classes');
+          } else {
+            setAuthMsg('Account created! Check your email to confirm before signing in.', true);
+          }
+        } catch (err) {
+          setAuthMsg(err && err.message ? err.message : 'Could not create account.');
+        } finally {
+          setAuthBusy(false);
+        }
+      };
+      $('btn-auth-google').addEventListener('click', async () => {
+        if (!requireSb()) return;
+        setAuthBusy(true);
+        try {
+          const redirectTo = window.location.href.split('#')[0].split('?')[0];
+          const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+          if (error) setAuthMsg(error.message);
+        } catch (err) {
+          setAuthMsg(err && err.message ? err.message : 'Google sign-in failed.');
+        } finally {
+          setAuthBusy(false);
+        }
+      });
+      $('btn-auth-in').addEventListener('click', handleSignIn);
+      $('btn-auth-up').addEventListener('click', handleSignUp);
+      ['auth-email', 'auth-pass'].forEach((id) => {
+        $(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); handleSignIn(); }
+        });
+      });
 
       // Backdrops, Outside Clicks & Keyboard
       MODALS.forEach((id) => $(id).addEventListener('click', (e) => { if (e.target === $(id)) closeM(id); }));
@@ -2133,6 +2373,28 @@
       renderTimer();
       renderGroupsTab();
       renderTplUI();
+      updateAccountUI();
+
+      // Supabase Session & Auth Listener
+      if (sb) {
+        let initialHandled = false;
+        sb.auth.onAuthStateChange((event, session) => {
+          const nextUser = session ? session.user : null;
+          const changed = (nextUser && (!currentUser || currentUser.id !== nextUser.id)) || (!nextUser && currentUser);
+          currentUser = nextUser;
+          updateAccountUI();
+          if (event === 'SIGNED_IN' && nextUser && (changed || !initialHandled)) {
+            initialHandled = true;
+            setTimeout(() => pullCloudState(true), 0);
+          } else if (event === 'INITIAL_SESSION') {
+            initialHandled = true;
+            if (nextUser) setTimeout(() => pullCloudState(false), 0);
+          } else if (event === 'SIGNED_OUT') {
+            cloudStateMsg = '';
+            updateAccountUI();
+          }
+        });
+      }
     });
   })();
   </script>
