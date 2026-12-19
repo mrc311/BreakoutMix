@@ -609,6 +609,7 @@
       <div id="auth-warn-bar" class="warn-bar">
         <strong>Cloud Sync Ready</strong> — sign in or create an account to save and sync your classes across devices. Everything also stays saved locally.
       </div>
+      <div id="g-signin-wrap" class="hidden" style="display:flex;justify-content:center;width:100%;"></div>
       <button id="btn-auth-google" type="button" class="btn" style="padding:10px;">Continue with Google</button>
       <input id="auth-email" type="email" class="input" aria-label="Email address" placeholder="teacher@school.edu" style="padding:10px;" />
       <input id="auth-pass" type="password" class="input" aria-label="Password" placeholder="Password (min 6 chars)" style="padding:10px;" />
@@ -622,6 +623,7 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
   (() => {
@@ -630,6 +632,7 @@
     // ==================== SUPABASE CONFIG ====================
     const SUPABASE_URL = 'https://gupamdeqtzsckhhcawpd.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xQapxBhTJsY7MTeSNEzspw_fTq-Lee_';
+    const GOOGLE_CLIENT_ID = '947020196709-ae0f4orqkh601k1m0v9a91vk4s6760la.apps.googleusercontent.com';
     const SUPABASE_TABLE = 'coop_classroom_state';
     const hasSupabaseCfg = /^https?:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes('YOUR_SUPABASE') && Boolean(SUPABASE_ANON_KEY) && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
     const sb = (hasSupabaseCfg && window.supabase && typeof window.supabase.createClient === 'function')
@@ -639,6 +642,8 @@
     let syncTimer = null;
     let isApplyingCloud = false;
     let cloudStateMsg = '';
+    let googleRawNonce = '';
+    let googleWaitTimer = null;
 
     // ==================== CONSTANTS & DATA ====================
     const STORE_KEY = 'coop_classroom_v4';
@@ -2052,6 +2057,7 @@
         $('btn-account').setAttribute('aria-expanded', 'false');
         setAuthMsg('');
         openM('m-auth');
+        initGoogleSignIn();
       });
       $('btn-sync-now').addEventListener('click', async () => {
         $('pop-account').classList.add('hidden');
@@ -2319,6 +2325,84 @@
           setAuthMsg(err && err.message ? err.message : 'Could not create account.');
         } finally {
           setAuthBusy(false);
+        }
+      };
+      const makeGoogleNonce = async () => {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        const raw = btoa(String.fromCharCode(...bytes));
+        const encoded = new TextEncoder().encode(raw);
+        const digest = await crypto.subtle.digest('SHA-256', encoded);
+        const hashed = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        return { raw, hashed };
+      };
+      const handleGoogleCredential = async (response) => {
+        if (!requireSb() || !response || !response.credential) {
+          setAuthMsg('Google sign-in did not return a credential.');
+          return;
+        }
+        setAuthBusy(true);
+        setAuthMsg('Signing in with Google...', true);
+        try {
+          const { error } = await sb.auth.signInWithIdToken({
+            provider: 'google',
+            token: response.credential,
+            nonce: googleRawNonce || undefined,
+          });
+          if (error) { setAuthMsg(error.message); initGoogleSignIn(); return; }
+          setAuthMsg('Signed in!', true);
+          closeM('m-auth');
+          toast('Signed in with Google — syncing classes');
+        } catch (err) {
+          setAuthMsg(err && err.message ? err.message : 'Google sign-in failed.');
+          initGoogleSignIn();
+        } finally {
+          setAuthBusy(false);
+        }
+      };
+      const initGoogleSignIn = async (attempt = 0) => {
+        const wrap = $('g-signin-wrap');
+        const fallbackBtn = $('btn-auth-google');
+        if (!wrap || !fallbackBtn || !sb || !GOOGLE_CLIENT_ID || !window.crypto || !window.crypto.subtle) return;
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+          wrap.classList.add('hidden');
+          fallbackBtn.classList.remove('hidden');
+          if (attempt < 15) {
+            if (googleWaitTimer) clearTimeout(googleWaitTimer);
+            googleWaitTimer = setTimeout(() => {
+              googleWaitTimer = null;
+              if (!$('m-auth').classList.contains('hidden')) initGoogleSignIn(attempt + 1);
+            }, 250);
+          }
+          return;
+        }
+        try {
+          const { raw, hashed } = await makeGoogleNonce();
+          googleRawNonce = raw;
+          window.google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredential,
+            nonce: hashed,
+            ux_mode: 'popup',
+          });
+          const modalEl = $('m-auth').querySelector('.modal');
+          const avail = modalEl ? Math.round(modalEl.clientWidth - 48) : 320;
+          const btnWidth = Math.max(220, Math.min(380, avail || 320));
+          const isDark = S.theme === 'dark' || S.theme === 'space';
+          wrap.innerHTML = '';
+          window.google.accounts.id.renderButton(wrap, {
+            type: 'standard',
+            theme: isDark ? 'filled_black' : 'outline',
+            size: 'large',
+            text: 'continue_with',
+            shape: 'rectangular',
+            width: btnWidth,
+          });
+          wrap.classList.remove('hidden');
+          fallbackBtn.classList.add('hidden');
+        } catch (_) {
+          wrap.classList.add('hidden');
+          fallbackBtn.classList.remove('hidden');
         }
       };
       $('btn-auth-google').addEventListener('click', async () => {
