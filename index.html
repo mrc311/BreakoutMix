@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Classroom cooperative learning Turn Timer and Group Selector with templates, keep-apart rules, and spotlight picker." />
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -87,10 +87,12 @@
 
     header {
       position: sticky; top: 0; z-index: 40;
+      padding-top: env(safe-area-inset-top, 0px);
       background: var(--card); border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
     }
     .header-in {
-      max-width: 1200px; margin: 0 auto; padding: 10px 16px;
+      max-width: 1200px; margin: 0 auto;
+      padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
@@ -121,7 +123,10 @@
     .btn-lg { padding: 13px 24px; font-size: 18px; border-radius: 15px; font-weight: 900; }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-    main { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 18px 16px 40px; }
+    main {
+      flex: 1; width: 100%; max-width: 1200px; margin: 0 auto;
+      padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
     .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
@@ -264,11 +269,23 @@
 
     .confetti { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 95;
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 95;
       padding: 10px 18px; border-radius: 14px;
       background: var(--toast-bg); color: var(--toast-fg); border: 1px solid var(--toast-border);
       font-weight: 700; font-size: 13px; box-shadow: var(--shadow-lg); max-width: calc(100vw - 32px); text-align: center;
     }
+    .update-bar {
+      position: fixed; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 96;
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; border-radius: 16px;
+      background: var(--card); color: var(--text); border: 2px solid var(--accent); box-shadow: var(--shadow-lg);
+      max-width: calc(100vw - 24px);
+    }
+    .update-bar .btn-upd { padding: 7px 12px; font-size: 13px; white-space: nowrap; }
+    .update-bar .btn-upd-x { padding: 4px 8px; font-size: 16px; line-height: 1; }
+    .in-dur { width: 76px; text-align: center; }
+    .t-set-foot { padding-top: 10px; border-top: 1px solid var(--border); }
+    .t-set-checks { gap: 16px; }
+    .btn-make { padding: 10px 18px; font-size: 15px; }
     .print-only { display: none; }
 
     .setup-grid { display: flex; flex-direction: column; gap: 12px; }
@@ -329,9 +346,9 @@
       .timer-side .col-body { padding: clamp(9px, 1.2dvh, 14px) 16px; gap: clamp(7px, 1.1dvh, 11px); }
       .timer-side .grid-2 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 10px 14px; }
       .timer-side [data-dur], .timer-side [data-ts] { padding: 6px 9px; font-size: 13px; }
-      .timer-side #in-dur { width: 64px !important; padding: 5px 6px; font-size: 13px; }
-      .timer-side .col-body > .row-between { gap: 8px; padding-top: 8px !important; }
-      .timer-side .col-body > .row-between .row { gap: 8px !important; flex-wrap: nowrap; }
+      .timer-side #in-dur { width: 64px; padding: 5px 6px; font-size: 13px; }
+      .timer-side .col-body > .t-set-foot { gap: 8px; padding-top: 8px; }
+      .timer-side .col-body > .t-set-foot .row { gap: 8px; flex-wrap: nowrap; }
       .timer-side .col-body .chk { font-size: 13px; white-space: nowrap; }
       .timer-side #btn-studio, .timer-side #btn-test-snd { padding: 7px 11px; font-size: 13px; white-space: nowrap; }
 
@@ -373,7 +390,7 @@
       .bar, .action-bar { padding: clamp(6px, 0.9dvh, 10px) 14px; flex-wrap: nowrap; }
       .action-bar .row { flex-wrap: nowrap; gap: 6px; }
       .action-bar .btn, .action-bar .seg-btn { padding: 6px 10px; font-size: 12.5px; white-space: nowrap; }
-      .action-bar #btn-make { padding: 7px 14px !important; font-size: 13.5px !important; }
+      .action-bar .btn-make { padding: 7px 14px; font-size: 13.5px; }
       .action-bar .chk { font-size: 12.5px; white-space: nowrap; gap: 5px; }
       .groups-wrap .col-head { padding: clamp(6px, 0.9dvh, 10px) 14px; font-size: 14px; }
       .groups-wrap .col-body { padding: clamp(8px, 1.1dvh, 12px) 14px; gap: 8px; max-height: 36dvh; overflow-y: auto; }
@@ -451,7 +468,7 @@
     @media print {
       @page { margin: 0.5in; }
       html, body { height: auto !important; overflow: visible !important; background: #fff !important; background-image: none !important; color: #000 !important; display: block !important; }
-      header, #panel-timer, .bar, .action-bar, .collapsible, #ka-warn, .popover, .backdrop, .confetti, .toast, #btn-print { display: none !important; }
+      header, #panel-timer, .bar, .action-bar, .collapsible, #ka-warn, .popover, .backdrop, .confetti, .toast, .update-bar, #btn-print { display: none !important; }
       main { max-width: none; padding: 0; height: auto !important; overflow: visible !important; display: block !important; }
       #panel-groups { display: block !important; height: auto !important; }
       .print-only { display: block !important; margin: 0 0 14px; font-size: 20px; font-weight: 900; color: #000; border-bottom: 2px solid #000; padding-bottom: 6px; }
@@ -551,7 +568,7 @@
                   <button type="button" class="btn" data-dur="45">45s</button>
                   <button type="button" class="btn" data-dur="60">60s</button>
                   <button type="button" class="btn" data-dur="90">90s</button>
-                  <input id="in-dur" type="number" min="5" max="3600" value="30" class="input" aria-label="Turn duration in seconds" style="width:76px;text-align:center;" />
+                  <input id="in-dur" type="number" min="5" max="3600" value="30" class="input in-dur" aria-label="Turn duration in seconds" />
                 </div>
               </div>
               <div>
@@ -559,8 +576,8 @@
                 <div id="t-size-row" class="row"></div>
               </div>
             </div>
-            <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border);">
-              <div class="row" style="gap:16px;">
+            <div class="row-between t-set-foot">
+              <div class="row t-set-checks">
                 <label class="chk"><input id="chk-loop" type="checkbox" /><span>Auto-loop rounds</span></label>
                 <label class="chk"><input id="chk-voice" type="checkbox" checked /><span>Say "Time's up!"</span></label>
               </div>
@@ -656,7 +673,7 @@
             <span class="label-xs" style="padding:0 6px;">Size</span>
             <div id="g-size-seg" class="row" style="gap:3px;"></div>
           </div>
-          <button id="btn-make" type="button" class="btn btn-primary" style="padding:10px 18px;font-size:15px;">Make Groups of 4</button>
+          <button id="btn-make" type="button" class="btn btn-primary btn-make">Make Groups of 4</button>
           <button id="btn-rot" type="button" class="btn">🔄 Rotate Roles</button>
         </div>
         <div class="row">
@@ -818,6 +835,22 @@
         <button id="btn-auth-up" type="button" class="btn" style="flex:1;padding:10px;">Create Account</button>
       </div>
     </div>
+  </div>
+
+  <div id="m-confirm" class="backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-desc">
+    <div class="modal">
+      <h3 id="cf-title" class="m-title">Confirm Action</h3>
+      <p id="cf-desc" class="muted" style="margin:0;font-size:14px;white-space:pre-line;"></p>
+      <div class="row" style="justify-content:flex-end;">
+        <button id="btn-cf-cancel" type="button" class="btn">Cancel</button>
+        <button id="btn-cf-ok" type="button" class="btn btn-primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sw-update-bar" class="update-bar hidden" role="status" aria-live="polite">
+    <button id="btn-sw-update" type="button" class="btn btn-primary btn-upd">🔄 New version ready — Tap to Update</button>
+    <button id="btn-sw-dismiss" type="button" class="btn btn-upd-x" aria-label="Dismiss update banner">&times;</button>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -1212,9 +1245,6 @@
     }
 
     attachAudioUnlock();
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) tryResumeAudioOnReturn();
-    });
     window.addEventListener('pageshow', tryResumeAudioOnReturn);
     window.addEventListener('focus', tryResumeAudioOnReturn);
 
@@ -1924,7 +1954,12 @@
         if (error) throw error;
         if (!data || !data.state) {
           if (syncMeta.ownerUserId && syncMeta.ownerUserId !== currentUser.id) {
-            const uploadLocal = window.confirm('This browser has classes saved from a different account.\n\nClick OK to upload them to this account, or Cancel to keep your cloud account empty for now.');
+            const uploadLocal = await askConfirm({
+              title: 'Upload Local Classes?',
+              message: 'This browser has classes saved from a different account.\n\nUpload them to this account, or keep your cloud account empty for now?',
+              okLabel: 'Upload Local',
+              cancelLabel: 'Keep Cloud Empty',
+            });
             if (!uploadLocal) {
               cloudStateMsg = 'Cloud account empty — local data not uploaded.';
               updateAccountUI();
@@ -1943,7 +1978,12 @@
         const cloudDiffers = canonicalStoreJson(clean) !== canonicalStoreJson(localClean);
         const sameOwnerUnsynced = syncMeta.hasUnsyncedLocal && (!syncMeta.ownerUserId || syncMeta.ownerUserId === currentUser.id);
         if (sameOwnerUnsynced && cloudDiffers) {
-          const useCloud = window.confirm('You have unsynced local changes on this device, and different classes exist in the cloud.\n\nClick OK to load your cloud data (replaces local changes), or Cancel to keep this device\'s changes and overwrite the cloud.');
+          const useCloud = await askConfirm({
+            title: 'Sync Conflict',
+            message: 'You have unsynced local changes on this device, and different classes exist in the cloud.\n\nLoad your cloud data (replaces local changes), or keep this device\'s changes and overwrite the cloud?',
+            okLabel: 'Load Cloud Data',
+            cancelLabel: 'Keep Local & Overwrite',
+          });
           if (!useCloud) {
             await pushCloudState(!showToast);
             return;
@@ -2002,9 +2042,15 @@
           return;
         }
         const msg = cloudIsNewer
-          ? 'Both this device and the cloud have changes.\n\nClick OK to load the newer cloud data (replaces local changes), or Cancel to overwrite the cloud with this device\'s changes.'
-          : 'This device and the cloud have different data.\n\nClick OK to load the cloud data, or Cancel to push this device\'s changes to the cloud.';
-        if (window.confirm(msg)) {
+          ? 'Both this device and the cloud have changes.\n\nLoad the newer cloud data (replaces local changes), or overwrite the cloud with this device\'s changes?'
+          : 'This device and the cloud have different data.\n\nLoad the cloud data, or push this device\'s changes to the cloud?';
+        const useCloud = await askConfirm({
+          title: 'Sync Conflict',
+          message: msg,
+          okLabel: cloudIsNewer ? 'Load Newer Cloud' : 'Load Cloud Data',
+          cancelLabel: 'Push Local Changes',
+        });
+        if (useCloud) {
           applyCloudPayload(clean, data.updated_at);
           toast('Loaded classes from cloud');
         } else {
@@ -2048,8 +2094,14 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) autoPullCloudOnReturn();
+      if (!document.hidden) {
+        tryResumeAudioOnReturn();
+        if (S.running) acquireWakeLock();
+        autoPullCloudOnReturn();
+      }
     });
+    window.addEventListener('pagehide', () => releaseWakeLock());
+    window.addEventListener('beforeunload', () => releaseWakeLock());
 
     // ==================== POPOVERS & MODALS ====================
     function clampPopover(popId, btnId) {
@@ -2064,7 +2116,27 @@
       pop.style.top = `${Math.round(Math.max(8, top))}px`;
     }
 
-    const MODALS = ['m-celeb','m-spot','m-class','m-studio','m-tpl','m-auth'];
+    let confirmResolver = null;
+    function settleConfirm(val) {
+      const resolve = confirmResolver;
+      confirmResolver = null;
+      if (resolve) resolve(Boolean(val));
+    }
+    function askConfirm({ title = 'Confirm', message = '', okLabel = 'OK', cancelLabel = 'Cancel', danger = false } = {}) {
+      if (confirmResolver) settleConfirm(false);
+      $('cf-title').textContent = title;
+      $('cf-desc').textContent = message;
+      const okBtn = $('btn-cf-ok');
+      okBtn.textContent = okLabel;
+      okBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+      $('btn-cf-cancel').textContent = cancelLabel;
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        openM('m-confirm');
+      });
+    }
+
+    const MODALS = ['m-celeb','m-spot','m-class','m-studio','m-tpl','m-auth','m-confirm'];
     function openM(id) {
       const el = $(id);
       if (!el) return;
@@ -2082,6 +2154,7 @@
       const wasOpen = !el.classList.contains('hidden');
       el.classList.add('hidden');
       if (id === 'm-class') S.mcMode = null;
+      if (id === 'm-confirm') settleConfirm(false);
       if (id === 'm-auth' && googleWaitTimer) {
         clearTimeout(googleWaitTimer);
         googleWaitTimer = null;
@@ -2126,14 +2199,40 @@
       });
     }
 
-    // ==================== TURN TIMER ====================
+    // ==================== TURN TIMER & WAKE LOCK ====================
     const fmt = (s) => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    let wakeLockSentinel = null;
+
+    async function acquireWakeLock() {
+      try {
+        if (!S.running || document.hidden || wakeLockSentinel) return;
+        if (!('wakeLock' in navigator) || typeof navigator.wakeLock.request !== 'function') return;
+        const sentinel = await navigator.wakeLock.request('screen');
+        if (!S.running) {
+          sentinel.release().catch(() => {});
+          return;
+        }
+        wakeLockSentinel = sentinel;
+        sentinel.addEventListener('release', () => {
+          if (wakeLockSentinel === sentinel) wakeLockSentinel = null;
+        });
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      const sentinel = wakeLockSentinel;
+      wakeLockSentinel = null;
+      if (sentinel) {
+        try { sentinel.release().catch(() => {}); } catch (_) {}
+      }
+    }
 
     function stopTimer() {
       if (S.iv) { clearInterval(S.iv); S.iv = null; }
       S.running = false;
       endAt = 0;
       stopAudioKeepAlive();
+      releaseWakeLock();
     }
 
     function renderTimer() {
@@ -2185,6 +2284,7 @@
         S.running = true;
         endAt = Date.now() + S.timeLeft * 1000;
         if (S.soundOn) startAudioKeepAlive();
+        acquireWakeLock();
         S.iv = setInterval(() => {
           const rem = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
           if (rem === S.timeLeft) return;
@@ -2701,8 +2801,15 @@
         if (!sb) return;
         if (syncTimer || syncMeta.hasUnsyncedLocal) {
           const flushed = await pushCloudState(true);
-          if (!flushed && !window.confirm('Could not sync your latest changes to the cloud. Sign out anyway?')) {
-            return;
+          if (!flushed) {
+            const proceed = await askConfirm({
+              title: 'Sign Out Without Syncing?',
+              message: 'Could not sync your latest changes to the cloud.\n\nSign out anyway?',
+              okLabel: 'Sign Out Anyway',
+              cancelLabel: 'Stay Signed In',
+              danger: true,
+            });
+            if (!proceed) return;
           }
         }
         cancelPendingCloudSave();
@@ -2933,10 +3040,17 @@
         if (cls.keepApart.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) { toast('Rule already exists'); return; }
         cls.keepApart.push([a, b]); saveStore(); renderGroupsTab();
       });
-      $('btn-ka-clr').addEventListener('click', () => {
+      $('btn-ka-clr').addEventListener('click', async () => {
         const cls = getCls();
         if (!cls.keepApart.length) { toast('No keep-apart rules to clear'); return; }
-        if (!window.confirm(`Clear all ${cls.keepApart.length} keep-apart rule${cls.keepApart.length === 1 ? '' : 's'}?`)) return;
+        const ok = await askConfirm({
+          title: 'Clear Keep-Apart Rules?',
+          message: `Clear all ${cls.keepApart.length} keep-apart rule${cls.keepApart.length === 1 ? '' : 's'} for ${cls.name}?`,
+          okLabel: 'Clear All',
+          cancelLabel: 'Cancel',
+          danger: true,
+        });
+        if (!ok) return;
         cls.keepApart = [];
         resetGroupState(false);
         saveStore(); renderGroupsTab();
@@ -2964,6 +3078,8 @@
       // Spotlight, Class & Auth Modals
       $('btn-spot-again').addEventListener('click', () => S.lastSpot === 'student' ? pickStudent() : pickGroup());
       $('btn-spot-done').addEventListener('click', () => closeM('m-spot'));
+      $('btn-cf-cancel').addEventListener('click', () => closeM('m-confirm'));
+      $('btn-cf-ok').addEventListener('click', () => { settleConfirm(true); closeM('m-confirm'); });
       $('btn-mc-cancel').addEventListener('click', () => closeM('m-class'));
       $('btn-mc-ok').addEventListener('click', confirmClassM);
       $('btn-auth-x').addEventListener('click', () => closeM('m-auth'));
@@ -3157,6 +3273,9 @@
         const tag = e.target.tagName.toLowerCase();
         const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
         if (e.code === 'Escape') { closeAll(); return; }
+        if (e.code === 'Enter' && !$('m-confirm').classList.contains('hidden') && e.target.id !== 'btn-cf-cancel') {
+          e.preventDefault(); settleConfirm(true); closeM('m-confirm'); return;
+        }
         if (e.code === 'Enter' && S.mcMode && !$('m-class').classList.contains('hidden') && e.target.id !== 'btn-mc-cancel') {
           e.preventDefault(); confirmClassM(); return;
         }
@@ -3197,11 +3316,73 @@
   })();
   </script>
   <script>
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    (() => {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+
+      const bar = document.getElementById('sw-update-bar');
+      const btnUpd = document.getElementById('btn-sw-update');
+      const btnDismiss = document.getElementById('btn-sw-dismiss');
+      let waitingWorker = null;
+      let refreshing = false;
+      let lastUpdateCheck = 0;
+
+      const showUpdate = (worker) => {
+        if (!worker || !bar) return;
+        waitingWorker = worker;
+        if (btnUpd) {
+          btnUpd.disabled = false;
+          btnUpd.textContent = '🔄 New version ready — Tap to Update';
+        }
+        bar.classList.remove('hidden');
+      };
+
+      const watchInstalling = (reg) => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            showUpdate(reg.waiting || installing);
+          }
+        });
+      };
+
+      if (btnUpd) {
+        btnUpd.addEventListener('click', () => {
+          if (!waitingWorker) return;
+          btnUpd.disabled = true;
+          btnUpd.textContent = 'Updating…';
+          waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+        });
+      }
+      if (btnDismiss) {
+        btnDismiss.addEventListener('click', () => {
+          if (bar) bar.classList.add('hidden');
+        });
+      }
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
       });
-    }
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            showUpdate(reg.waiting);
+          }
+          reg.addEventListener('updatefound', () => watchInstalling(reg));
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) return;
+            const now = Date.now();
+            if (now - lastUpdateCheck < 60000) return;
+            lastUpdateCheck = now;
+            reg.update().catch(() => {});
+          });
+        }).catch(() => {});
+      });
+    })();
   </script>
 </body>
 </html>
