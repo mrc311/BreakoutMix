@@ -156,6 +156,7 @@
     .tabs { display: flex; gap: 4px; padding: 4px; background: var(--subtle); border: 1px solid var(--border); border-radius: 14px; }
     .tab-btn { padding: 8px 18px; border-radius: 10px; font-weight: 800; font-size: 15px; color: var(--muted); }
     .tab-btn.active { background: var(--accent); color: var(--accent-fg); box-shadow: var(--shadow); }
+    .split-tab { display: none; }
 
     .utils { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .btn {
@@ -270,7 +271,18 @@
     .g-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
     .g-title { font-size: 18px; font-weight: 900; margin: 0; }
     .m-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-    .m-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--subtle); }
+    .m-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--subtle); transition: background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; }
+    .m-row.active-turn {
+      background: var(--accent); color: var(--accent-fg);
+      box-shadow: 0 3px 12px rgba(15,118,110,.28);
+      box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 32%, transparent);
+      transform: scale(1.015);
+    }
+    .m-row.active-turn .r-tag {
+      background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.35); color: var(--accent-fg);
+    }
+    .m-row.active-turn .ab { box-shadow: 0 0 0 1.5px rgba(255,255,255,.4); }
+    .m-row.active-turn .m-name::before { content: '▶ '; font-size: .78em; opacity: .95; }
     .m-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .m-name { font-weight: 800; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ab { width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #fff; }
@@ -357,6 +369,7 @@
       }
       .brand-title { font-size: clamp(17px, 2dvh, 23px); }
       .tab-btn { padding: clamp(7px, 0.85dvh, 11px) clamp(16px, 1.4vw, 24px); font-size: clamp(14px, 1.55dvh, 18px); }
+      .split-tab { display: inline-flex; align-items: center; }
       .utils { flex-wrap: nowrap; gap: clamp(6px, 0.6vw, 10px); }
       .utils .btn { padding: clamp(7px, 0.8dvh, 11px) clamp(11px, 0.95vw, 16px); font-size: clamp(13px, 1.4dvh, 16px); }
 
@@ -508,6 +521,75 @@
       .groups-grid[data-rows="4"] .m-row { padding: clamp(4px, 0.65dvh, 8px) 8px; }
       .groups-grid[data-rows="3"] .m-name,
       .groups-grid[data-rows="4"] .m-name { font-size: clamp(12px, 1.7dvh, 18px); }
+
+      /* Live Split View: Compact Timer Rail + Balanced Groups Stage */
+      main[data-view="split"] {
+        display: grid;
+        grid-template-columns: minmax(290px, 28%) minmax(0, 1fr);
+        gap: clamp(14px, 1.6vw, 24px);
+        align-items: start;
+      }
+      main[data-view="split"] .timer-wrap {
+        position: sticky; top: 0;
+        display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+        height: auto; max-height: calc(100dvh - 86px); overflow-y: auto;
+        gap: clamp(8px, 1.2dvh, 14px);
+        padding: clamp(12px, 1.6dvh, 20px) clamp(12px, 1.2vw, 18px);
+        background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+        box-shadow: var(--shadow);
+      }
+      [data-theme="corporate"] main[data-view="split"] .timer-wrap {
+        border-radius: 12px; border-top: 4px solid var(--accent);
+      }
+      main[data-view="split"] .timer-stage,
+      main[data-view="split"] .timer-side { display: contents; }
+      main[data-view="split"] #active-tpl { order: 1; padding: 7px 11px; font-size: 12.5px; }
+      main[data-view="split"] .banners { order: 2; gap: 7px; }
+      main[data-view="split"] .banner { padding: clamp(8px, 1.1dvh, 13px) 12px; border-radius: 14px; }
+      main[data-view="split"] .banner-now { gap: 8px; }
+      main[data-view="split"] .turn-big { font-size: clamp(20px, min(3.1dvh, 2vw), 32px); }
+      main[data-view="split"] .turn-next { font-size: clamp(14px, min(2dvh, 1.3vw), 20px); }
+      main[data-view="split"] .banner .label-xs { font-size: 10px; }
+      main[data-view="split"] .banner .pill { padding: 3px 8px; font-size: 11px; }
+      main[data-view="split"] .ring-box {
+        order: 3; align-self: center;
+        width: clamp(180px, min(33dvh, 20vw), 310px);
+        height: clamp(180px, min(33dvh, 20vw), 310px);
+      }
+      main[data-view="split"] .digits { font-size: clamp(44px, min(8.2dvh, 5vw), 82px); }
+      main[data-view="split"] .t-state { font-size: clamp(11px, 1.35dvh, 14px); margin-top: 4px; }
+      main[data-view="split"] #t-seats { order: 4; gap: 5px; }
+      main[data-view="split"] .seat-pill { padding: 5px 10px; font-size: clamp(12px, 1.25dvh, 14px); border-radius: 10px; }
+      main[data-view="split"] .t-controls { order: 5; gap: 6px; }
+      main[data-view="split"] .t-controls .btn-lg {
+        padding: clamp(8px, 1.1dvh, 12px) clamp(12px, 1vw, 18px);
+        font-size: clamp(13.5px, 1.45dvh, 16.5px);
+        min-width: 0; border-radius: 12px;
+      }
+      main[data-view="split"] #btn-t-toggle { flex: 1 1 100%; }
+      main[data-view="split"] #btn-t-next,
+      main[data-view="split"] #btn-t-reset { flex: 1 1 0; }
+      main[data-view="split"] #quick-tpls { order: 6; justify-content: center; gap: 5px; }
+      main[data-view="split"] #quick-tpls .label-xs { display: none; }
+      main[data-view="split"] .tpl-chip { padding: 4px 9px; font-size: 11px; }
+      main[data-view="split"] .t-tip,
+      main[data-view="split"] .timer-side .collapsible { display: none; }
+
+      main[data-view="split"] .groups-wrap { min-width: 0; }
+      main[data-view="split"] .action-bar { padding: clamp(6px, 0.8dvh, 10px) 12px; gap: 6px 10px; }
+      main[data-view="split"] .action-bar .row { gap: 5px; }
+      main[data-view="split"] .action-bar .btn,
+      main[data-view="split"] .action-bar .seg-btn { padding: 5px 8px; font-size: clamp(11.5px, 1.2dvh, 13.5px); }
+      main[data-view="split"] .action-bar .btn-make { padding: 6px 11px; font-size: clamp(12.5px, 1.3dvh, 14.5px); }
+      main[data-view="split"] .action-bar .chk { font-size: clamp(11.5px, 1.2dvh, 13.5px); }
+      main[data-view="split"] .g-card { padding: clamp(9px, 1.2dvh, 16px) clamp(11px, 1.1vw, 17px); }
+      main[data-view="split"] .g-title { font-size: clamp(15px, min(2.3dvh, 1.5vw), 24px); }
+      main[data-view="split"] .m-name { font-size: clamp(13px, min(2dvh, 1.3vw), 21px); }
+    }
+
+    @media (min-width: 1024px) and (max-width: 1580px) and (min-height: 600px) {
+      main[data-view="split"] .action-bar,
+      main[data-view="split"] .action-bar .row { flex-wrap: wrap; }
     }
 
     @media (min-width: 1024px) and (max-width: 1279px) and (min-height: 600px) {
@@ -546,6 +628,9 @@
       .g-card { background: #fff !important; color: #000 !important; border: 1.5px solid #334155 !important; border-radius: 12px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; padding: 12px !important; }
       .g-head { border-bottom: 1px solid #94a3b8 !important; }
       .m-row { background: #f1f5f9 !important; border: 1px solid #cbd5e1; color: #000 !important; }
+      .m-row.active-turn { transform: none !important; box-shadow: none !important; }
+      .m-row.active-turn .m-name::before { content: none !important; }
+      .m-row.active-turn .r-tag { background: #fff !important; color: #000 !important; border-color: #64748b !important; }
       .pill, .r-tag { background: #fff !important; color: #000 !important; border: 1px solid #64748b !important; }
       .ab { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -564,6 +649,7 @@
       <nav class="tabs" role="tablist" aria-label="Main Tabs">
         <button id="tab-timer" type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-timer">Turn Timer</button>
         <button id="tab-groups" type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-groups">Group Selector</button>
+        <button id="tab-split" type="button" class="tab-btn split-tab" role="tab" aria-selected="false" aria-controls="panel-timer panel-groups">Split View</button>
       </nav>
       <div class="utils">
         <button id="btn-templates" type="button" class="btn" aria-label="Templates"><span>📋</span><span class="hide-sm">Templates</span></button>
@@ -2344,6 +2430,16 @@
         b.classList.toggle('btn-primary', active);
         b.setAttribute('aria-pressed', String(active));
       });
+      syncActiveTurnHighlight();
+    }
+
+    function syncActiveTurnHighlight() {
+      const targetIdx = S.tab === 'split' ? (S.seat - 1) : -1;
+      document.querySelectorAll('#g-grid .m-list').forEach((list) => {
+        Array.from(list.children).forEach((row, idx) => {
+          row.classList.toggle('active-turn', idx === targetIdx);
+        });
+      });
     }
 
     function toggleTimer() {
@@ -2639,11 +2735,15 @@
       }
       grid.classList.remove('is-empty');
       const gCount = S.groups.length;
-      const gCols = gCount <= 4 ? gCount : (gCount <= 6 ? 3 : (gCount <= 8 ? 4 : (gCount <= 10 ? 5 : (gCount <= 12 ? 4 : (gCount <= 15 ? 5 : 6)))));
+      const isSplit = S.tab === 'split';
+      const gCols = isSplit
+        ? (gCount <= 2 ? gCount : (gCount <= 9 ? Math.min(3, gCount) : 4))
+        : (gCount <= 4 ? gCount : (gCount <= 6 ? 3 : (gCount <= 8 ? 4 : (gCount <= 10 ? 5 : (gCount <= 12 ? 4 : (gCount <= 15 ? 5 : 6))))));
       const gRows = Math.ceil(gCount / gCols);
       grid.style.setProperty('--gcols', String(gCols));
       grid.setAttribute('data-rows', String(gRows));
       const roles = cls.roles.filter((r) => r.enabled).map((r) => r.name);
+      const activeSeatIdx = isSplit ? (S.seat - 1) : -1;
       grid.innerHTML = S.groups.map((g) => {
         const rolePool = roles.length
           ? (roles.length >= g.members.length ? roles : [...roles, ...Array(g.members.length - roles.length).fill('Member')])
@@ -2655,7 +2755,8 @@
             ${g.members.map((m, idx) => {
               const role = rolePool.length ? rolePool[(idx + S.roleOff) % rolePool.length] : '';
               const ab = S.abSplit ? `<span class="ab ${m.ab === 'A' ? 'ab-a' : 'ab-b'}">${m.ab}</span>` : '';
-              return `<li class="m-row"><span class="m-left">${ab}<span class="m-name">${esc(m.name)}</span></span>${role ? `<span class="r-tag">${esc(role)}</span>` : ''}</li>`;
+              const isTurn = idx === activeSeatIdx;
+              return `<li class="m-row${isTurn ? ' active-turn' : ''}"><span class="m-left">${ab}<span class="m-name">${esc(m.name)}</span></span>${role ? `<span class="r-tag">${esc(role)}</span>` : ''}</li>`;
             }).join('')}
           </ul>
         </div>`;
@@ -2826,17 +2927,40 @@
       loadStore();
 
       // Top Bar
+      const mainEl = document.querySelector('main');
       const setTab = (t) => {
-        S.tab = t; const isT = t === 'timer';
-        $('panel-timer').classList.toggle('hidden', !isT);
+        const isSplit = t === 'split';
+        const isT = t === 'timer';
+        const isG = t === 'groups';
+        S.tab = t;
+        if (mainEl) {
+          if (isSplit) mainEl.setAttribute('data-view', 'split');
+          else mainEl.removeAttribute('data-view');
+        }
+        $('panel-timer').classList.toggle('hidden', isG);
         $('panel-groups').classList.toggle('hidden', isT);
         $('tab-timer').classList.toggle('active', isT);
-        $('tab-groups').classList.toggle('active', !isT);
+        $('tab-groups').classList.toggle('active', isG);
+        $('tab-split').classList.toggle('active', isSplit);
         $('tab-timer').setAttribute('aria-selected', String(isT));
-        $('tab-groups').setAttribute('aria-selected', String(!isT));
+        $('tab-groups').setAttribute('aria-selected', String(isG));
+        $('tab-split').setAttribute('aria-selected', String(isSplit));
+        if (isSplit) {
+          $('setup-body').classList.add('hidden');
+          $('setup-chev').textContent = '▸';
+          $('btn-setup').setAttribute('aria-expanded', 'false');
+        }
+        if (isSplit || isG) renderGrid();
       };
       $('tab-timer').addEventListener('click', () => setTab('timer'));
       $('tab-groups').addEventListener('click', () => setTab('groups'));
+      $('tab-split').addEventListener('click', () => setTab('split'));
+      if (window.matchMedia) {
+        const splitMq = window.matchMedia('(min-width: 1024px) and (min-height: 600px)');
+        const handleSplitMq = (e) => { if (!e.matches && S.tab === 'split') setTab('timer'); };
+        if (typeof splitMq.addEventListener === 'function') splitMq.addEventListener('change', handleSplitMq);
+        else if (typeof splitMq.addListener === 'function') splitMq.addListener(handleSplitMq);
+      }
       $('btn-templates').addEventListener('click', () => { renderTplModal(); openM('m-tpl'); });
       $('btn-theme').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3350,7 +3474,7 @@
         if (e.code === 'Enter' && S.mcMode && !$('m-class').classList.contains('hidden') && e.target.id !== 'btn-mc-cancel') {
           e.preventDefault(); confirmClassM(); return;
         }
-        if (e.code === 'Space' && !typing && S.tab === 'timer' && !MODALS.some((id) => !$(id).classList.contains('hidden'))) {
+        if (e.code === 'Space' && !typing && (S.tab === 'timer' || S.tab === 'split') && !MODALS.some((id) => !$(id).classList.contains('hidden'))) {
           e.preventDefault(); toggleTimer();
         }
       });
