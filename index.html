@@ -330,6 +330,54 @@
     .tpl-card { padding: 13px; border-radius: 16px; background: var(--subtle); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .tpl-tag { padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: 11px; font-weight: 700; }
 
+    /* Custom Groups & Saved Sets Modal */
+    .modal.cg-modal { max-width: min(1040px, 95vw); max-height: calc(100dvh - 28px); }
+    .cg-saved-box {
+      padding: 10px 12px; border-radius: 14px; background: var(--subtle); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .cg-saved-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px;
+      border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 12.5px; font-weight: 700;
+    }
+    .cg-saved-chip .btn { padding: 3px 8px; font-size: 12px; border-radius: 7px; }
+    .cg-tray {
+      padding: 10px 12px; border-radius: 14px; background: var(--subtle); border: 1px dashed var(--border);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .cg-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 9px; max-height: 52dvh; overflow-y: auto; padding: 2px;
+    }
+    .cg-card {
+      padding: 10px; border-radius: 14px; background: var(--subtle); border: 2px solid var(--border);
+      display: flex; flex-direction: column; gap: 7px; transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .cg-card.target {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15,118,110,.18);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+    .cg-card-head { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .cg-name-in {
+      flex: 1; min-width: 0; padding: 4px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); font-weight: 800; font-size: 13.5px;
+    }
+    .cg-target-pill {
+      padding: 2px 7px; border-radius: 999px; background: var(--accent); color: var(--accent-fg);
+      font-size: 10px; font-weight: 800; white-space: nowrap;
+    }
+    .cg-mem {
+      display: flex; align-items: center; gap: 6px; padding: 4px 7px;
+      border-radius: 9px; background: var(--card); border: 1px solid var(--border);
+    }
+    .cg-mem-name { flex: 1; min-width: 0; font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cg-ab-btn { width: 22px; height: 22px; border-radius: 999px; flex-shrink: 0; font-size: 11px; font-weight: 900; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+    .cg-move { padding: 2px 4px; border-radius: 6px; border: 1px solid var(--border); background: var(--subtle); font-size: 11px; font-weight: 700; max-width: 92px; }
+    .cg-x { color: var(--danger); font-weight: 900; font-size: 15px; line-height: 1; padding: 2px 5px; border-radius: 6px; flex-shrink: 0; }
+    .cg-x:hover { background: var(--danger-bg); }
+    .cg-empty { font-size: 12px; color: var(--muted); text-align: center; padding: 10px 6px; border: 1px dashed var(--border); border-radius: 9px; }
+
     .confetti { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
     .toast {
       position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 95;
@@ -830,6 +878,7 @@
             <div id="g-size-seg" class="row" style="gap:3px;"></div>
           </div>
           <button id="btn-make" type="button" class="btn btn-primary btn-make">Make Groups of 4</button>
+          <button id="btn-custom-grp" type="button" class="btn">✏️ Custom / Saved</button>
           <button id="btn-rot" type="button" class="btn">🔄 Rotate Roles</button>
         </div>
         <div class="row">
@@ -989,6 +1038,51 @@
       <div class="row">
         <button id="btn-auth-in" type="button" class="btn btn-primary" style="flex:1;padding:10px;">Sign In</button>
         <button id="btn-auth-up" type="button" class="btn" style="flex:1;padding:10px;">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="m-custom" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cg-title">
+    <div class="modal wide cg-modal">
+      <div class="row-between">
+        <div>
+          <h3 id="cg-title" class="m-title">✏️ Custom Groups &amp; Saved Sets</h3>
+          <div class="muted" style="font-size:13px;">Manually assign participants into groups and save setups for future sessions</div>
+        </div>
+        <button id="btn-cg-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Custom Groups">&times;</button>
+      </div>
+
+      <div class="cg-saved-box">
+        <div class="row-between" style="gap:8px;">
+          <span class="label-xs">Saved Group Sets (This Roster)</span>
+          <div class="row" style="gap:6px;">
+            <input id="in-gs-name" type="text" class="input" aria-label="Saved group set name" placeholder="e.g., Keynote Tables" style="padding:5px 9px;font-size:12.5px;min-width:190px;" />
+            <button id="btn-gs-save" type="button" class="btn btn-primary" style="padding:5px 11px;font-size:12.5px;">💾 Save Set</button>
+          </div>
+        </div>
+        <div id="cg-saved-list" class="row" style="gap:6px;"></div>
+      </div>
+
+      <div class="cg-tray">
+        <div class="row-between" style="gap:8px;">
+          <span class="label-xs" id="cg-unassigned-lbl">Unassigned Participants (click a group below, then tap names to add)</span>
+          <div class="row" style="gap:6px;">
+            <button id="btn-cg-add" type="button" class="btn" style="padding:5px 10px;font-size:12px;">+ Add Group</button>
+            <button id="btn-cg-fill" type="button" class="btn" style="padding:5px 10px;font-size:12px;">Auto-Fill Remaining</button>
+            <button id="btn-cg-clear" type="button" class="btn btn-danger" style="padding:5px 10px;font-size:12px;">Clear All</button>
+          </div>
+        </div>
+        <div id="cg-unassigned" class="chips"></div>
+      </div>
+
+      <div id="cg-grid" class="cg-grid"></div>
+
+      <div class="row-between" style="padding-top:8px;border-top:1px solid var(--border);gap:8px;">
+        <span id="cg-status" class="muted" style="font-size:13px;font-weight:700;"></span>
+        <div class="row">
+          <button id="btn-cg-cancel" type="button" class="btn">Cancel</button>
+          <button id="btn-cg-apply" type="button" class="btn btn-primary">Apply Groups</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1767,10 +1861,68 @@
 
     function seedClasses() {
       S.classes = [
-        { id: 'p1', name: 'Session 1 - Sample Group', students: SAMPLE_P1.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4 },
-        { id: 'p2', name: 'Session 2 - Team B',       students: SAMPLE_P2.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4 },
+        { id: 'p1', name: 'Session 1 - Sample Group', students: SAMPLE_P1.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [] },
+        { id: 'p2', name: 'Session 2 - Team B',       students: SAMPLE_P2.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [] },
       ];
       S.classId = 'p1';
+    }
+
+    function cloneGroups(gs) {
+      if (!Array.isArray(gs)) return [];
+      return gs.map((g, i) => ({
+        id: clampInt(g && g.id, 1, 999, i + 1),
+        name: typeof (g && g.name) === 'string' ? g.name.trim().slice(0, 40) : '',
+        members: Array.isArray(g && g.members)
+          ? g.members.map((m, mi) => ({
+              name: String((m && m.name) || '').trim(),
+              ab: (m && m.ab === 'B') ? 'B' : ((m && m.ab === 'A') ? 'A' : (mi % 2 === 0 ? 'A' : 'B')),
+            })).filter((m) => Boolean(m.name))
+          : [],
+      })).filter((g) => g.members.length > 0);
+    }
+
+    function sanitizeGroupList(rawGroups, validNameSet) {
+      if (!Array.isArray(rawGroups)) return [];
+      const used = new Set();
+      const out = [];
+      rawGroups.slice(0, 24).forEach((g) => {
+        if (!g || typeof g !== 'object' || !Array.isArray(g.members)) return;
+        const members = [];
+        g.members.forEach((m, mi) => {
+          const name = (typeof m === 'string' ? m : String((m && m.name) || '')).trim();
+          if (!name || used.has(name)) return;
+          if (validNameSet && !validNameSet.has(name)) return;
+          used.add(name);
+          const ab = (m && typeof m === 'object' && m.ab === 'B') ? 'B' : ((m && typeof m === 'object' && m.ab === 'A') ? 'A' : (mi % 2 === 0 ? 'A' : 'B'));
+          members.push({ name, ab });
+        });
+        if (!members.length) return;
+        out.push({
+          id: out.length + 1,
+          name: typeof g.name === 'string' ? g.name.trim().slice(0, 40) : '',
+          members,
+        });
+      });
+      return out;
+    }
+
+    function sanitizeSavedGroupSets(rawSets, validNameSet) {
+      if (!Array.isArray(rawSets)) return [];
+      const out = [];
+      rawSets.slice(0, 20).forEach((st, i) => {
+        if (!st || typeof st !== 'object') return;
+        const name = String(st.name || '').trim().slice(0, 60);
+        if (!name) return;
+        const groups = sanitizeGroupList(st.groups, validNameSet);
+        if (!groups.length) return;
+        out.push({
+          id: typeof st.id === 'string' && st.id.trim() ? st.id.trim().slice(0, 64) : `gs_${i}_${Date.now()}`,
+          name,
+          groups,
+          savedAt: typeof st.savedAt === 'string' ? st.savedAt : '',
+        });
+      });
+      return out;
     }
 
     const clampInt = (v, min, max, fallback) => {
@@ -1843,6 +1995,8 @@
               ? c.keepApart.filter((p) => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string' && p[0].trim() && p[1].trim() && p[0] !== p[1])
                   .map(([a, b]) => [a.trim(), b.trim()])
               : [];
+            const lastGroups = sanitizeGroupList(c.lastGroups, seen);
+            const savedGroupSets = sanitizeSavedGroupSets(c.savedGroupSets, seen);
             return {
               id: typeof c.id === 'string' && c.id.trim() ? c.id.trim().slice(0, 64) : `c_${i}`,
               name: String(c.name || '').trim() || `Roster ${i + 1}`,
@@ -1850,6 +2004,8 @@
               roles: rawRoles.length ? rawRoles : defRoles(),
               keepApart,
               groupSize: clampInt(c.groupSize, 2, 6, 4),
+              lastGroups,
+              savedGroupSets,
             };
           }).filter(Boolean)
         : [];
@@ -2081,7 +2237,7 @@
         stopTimer();
         applyLoadedStore(clean);
         S.activeTpl = null;
-        resetGroupState(true);
+        loadActiveRosterGroups();
         saveStore(true);
         syncPrefsUI();
         applyTheme(S.theme, true);
@@ -2293,7 +2449,7 @@
       });
     }
 
-    const MODALS = ['m-celeb','m-spot','m-class','m-studio','m-tpl','m-auth','m-confirm'];
+    const MODALS = ['m-celeb','m-spot','m-class','m-studio','m-tpl','m-auth','m-custom','m-confirm'];
     function openM(id) {
       const el = $(id);
       if (!el) return;
@@ -2590,6 +2746,16 @@
     }
 
     // ==================== GROUP SELECTOR & SOLVER ====================
+    function loadActiveRosterGroups() {
+      const cls = getCls();
+      S.groups = (cls && Array.isArray(cls.lastGroups)) ? cloneGroups(cls.lastGroups) : [];
+      S.stuPool = [];
+      S.grpPool = [];
+      S.hiGroup = null;
+      S.roleOff = 0;
+      $('ka-warn').classList.add('hidden');
+    }
+
     function resetGroupState(clearGroups = true) {
       if (clearGroups) { S.groups = []; S.stuPool = []; S.grpPool = []; }
       S.hiGroup = null;
@@ -2716,10 +2882,186 @@
       S.roleOff = 0; S.grpPool = []; S.hiGroup = null;
       S.groups = best.map((mems, i) => ({
         id: i + 1,
+        name: '',
         members: mems.map((name, idx) => ({ name, ab: idx % 2 === 0 ? 'A' : 'B' })),
       }));
+      cls.lastGroups = cloneGroups(S.groups);
+      saveStore();
       $('ka-warn').classList.toggle('hidden', bestC === 0);
       renderGrid();
+    }
+
+    // ==================== CUSTOM GROUPS & SAVED SETS ====================
+    const getGroupLabel = (g) => (g && g.name && g.name.trim()) ? g.name.trim() : `Group ${g.id}`;
+    let cgDraft = [];
+    let cgTargetIdx = 0;
+
+    function openCustomGroupsModal() {
+      const cls = getCls();
+      if (!cls) return;
+      if (S.groups.length) {
+        cgDraft = S.groups.map((g, i) => ({
+          id: i + 1,
+          name: g.name || '',
+          members: g.members.map((m) => ({ name: m.name, ab: m.ab === 'B' ? 'B' : 'A' })),
+        }));
+      } else {
+        const presCount = cls.students.filter((s) => s.present).length;
+        const size = cls.groupSize || 4;
+        const numGroups = Math.max(2, Math.min(12, Math.round(Math.max(2, presCount) / size)));
+        cgDraft = Array.from({ length: numGroups }, (_, i) => ({ id: i + 1, name: '', members: [] }));
+      }
+      cgTargetIdx = 0;
+      $('in-gs-name').value = '';
+      renderCustomGroupsModal();
+      openM('m-custom');
+    }
+
+    function renderCustomGroupsModal() {
+      const cls = getCls();
+      if (!cls) return;
+      if (!Array.isArray(cls.savedGroupSets)) cls.savedGroupSets = [];
+      if (cgTargetIdx >= cgDraft.length) cgTargetIdx = Math.max(0, cgDraft.length - 1);
+
+      // Saved sets list
+      const savedEl = $('cg-saved-list');
+      if (!cls.savedGroupSets.length) {
+        savedEl.innerHTML = '<span class="muted" style="font-size:12px;">No saved sets yet for this roster. Build or generate groups, then save them above to reuse between sessions.</span>';
+      } else {
+        savedEl.innerHTML = cls.savedGroupSets.map((st) => {
+          const totalM = st.groups.reduce((n, g) => n + g.members.length, 0);
+          return `
+          <span class="cg-saved-chip">
+            <span>${esc(st.name)}</span>
+            <span class="muted" style="font-size:11px;font-weight:600;">${st.groups.length}g · ${totalM}p</span>
+            <button type="button" class="btn btn-primary" data-gs-load="${esc(st.id)}">Load</button>
+            <button type="button" class="cg-x" data-gs-del="${esc(st.id)}" aria-label="Delete saved set ${esc(st.name)}">&times;</button>
+          </span>`;
+        }).join('');
+        savedEl.querySelectorAll('[data-gs-load]').forEach((b) => b.addEventListener('click', () => {
+          const st = cls.savedGroupSets.find((x) => x.id === b.getAttribute('data-gs-load'));
+          if (!st) return;
+          S.groups = cloneGroups(st.groups);
+          S.roleOff = 0; S.grpPool = []; S.hiGroup = null;
+          cls.lastGroups = cloneGroups(S.groups);
+          $('ka-warn').classList.add('hidden');
+          saveStore(); renderGrid(); closeM('m-custom');
+          toast(`Loaded "${st.name}"`);
+        }));
+        savedEl.querySelectorAll('[data-gs-del]').forEach((b) => b.addEventListener('click', async () => {
+          const id = b.getAttribute('data-gs-del');
+          const st = cls.savedGroupSets.find((x) => x.id === id);
+          if (!st) return;
+          const ok = await askConfirm({
+            title: 'Delete Saved Group Set?',
+            message: `Remove "${st.name}" from saved sets for ${cls.name}?`,
+            okLabel: 'Delete',
+            cancelLabel: 'Cancel',
+            danger: true,
+          });
+          if (!ok) return;
+          cls.savedGroupSets = cls.savedGroupSets.filter((x) => x.id !== id);
+          saveStore(); renderCustomGroupsModal();
+          toast(`Deleted "${st.name}"`);
+        }));
+      }
+
+      // Compute assigned vs unassigned
+      const presNames = cls.students.filter((s) => s.present).map((s) => s.name);
+      const assigned = new Set();
+      cgDraft.forEach((g) => g.members.forEach((m) => assigned.add(m.name)));
+      const unassigned = presNames.filter((n) => !assigned.has(n));
+
+      $('cg-unassigned-lbl').textContent = unassigned.length
+        ? `Unassigned (${unassigned.length}) — tap a group below, then tap names to add`
+        : 'All present participants are assigned!';
+      $('cg-unassigned').innerHTML = unassigned.length
+        ? unassigned.map((n) => `<button type="button" class="s-chip" data-cg-pick="${esc(n)}">+ ${esc(n)}</button>`).join('')
+        : '<span class="badge-ok">All assigned ✓</span>';
+      $('cg-unassigned').querySelectorAll('[data-cg-pick]').forEach((b) => b.addEventListener('click', () => {
+        if (!cgDraft.length) {
+          cgDraft.push({ id: 1, name: '', members: [] });
+          cgTargetIdx = 0;
+        }
+        const nm = b.getAttribute('data-cg-pick');
+        const target = cgDraft[cgTargetIdx];
+        target.members.push({ name: nm, ab: target.members.length % 2 === 0 ? 'A' : 'B' });
+        renderCustomGroupsModal();
+      }));
+
+      // Render builder group cards
+      const grid = $('cg-grid');
+      grid.innerHTML = cgDraft.map((g, gi) => {
+        const isTarget = gi === cgTargetIdx;
+        const moveOpts = cgDraft.map((og, oi) =>
+          `<option value="${oi}" ${oi === gi ? 'selected' : ''}>${esc(getGroupLabel({ id: oi + 1, name: og.name }))}</option>`
+        ).join('');
+        return `
+        <div class="cg-card ${isTarget ? 'target' : ''}" data-cg-card="${gi}">
+          <div class="cg-card-head" data-cg-target="${gi}">
+            <input type="text" class="cg-name-in" data-cg-gname="${gi}" value="${esc(g.name || '')}" placeholder="Group ${gi + 1}" aria-label="Group ${gi + 1} name" />
+            ${isTarget ? '<span class="cg-target-pill">Adding here</span>' : ''}
+            <button type="button" class="cg-x" data-cg-delg="${gi}" title="Remove group" aria-label="Remove Group ${gi + 1}">&times;</button>
+          </div>
+          ${g.members.length
+            ? g.members.map((m, mi) => `
+              <div class="cg-mem">
+                <button type="button" class="cg-ab-btn ${m.ab === 'B' ? 'ab-b' : 'ab-a'}" data-cg-ab="${gi}:${mi}" title="Toggle A/B" aria-label="Toggle A/B for ${esc(m.name)}">${m.ab}</button>
+                <span class="cg-mem-name">${esc(m.name)}</span>
+                <select class="cg-move" data-cg-mv="${gi}:${mi}" aria-label="Move ${esc(m.name)} to group">${moveOpts}</select>
+                <button type="button" class="cg-x" data-cg-rm="${gi}:${mi}" title="Unassign" aria-label="Unassign ${esc(m.name)}">&times;</button>
+              </div>`).join('')
+            : '<div class="cg-empty">Tap unassigned names above to add here</div>'}
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('[data-cg-target]').forEach((h) => h.addEventListener('click', (e) => {
+        if (e.target.closest('button') || e.target.closest('input')) return;
+        cgTargetIdx = Number(h.getAttribute('data-cg-target'));
+        renderCustomGroupsModal();
+      }));
+      grid.querySelectorAll('[data-cg-gname]').forEach((inp) => {
+        inp.addEventListener('focus', () => {
+          const idx = Number(inp.getAttribute('data-cg-gname'));
+          if (cgTargetIdx !== idx) {
+            cgTargetIdx = idx;
+            grid.querySelectorAll('.cg-card').forEach((c, ci) => c.classList.toggle('target', ci === idx));
+          }
+        });
+        inp.addEventListener('change', () => {
+          const idx = Number(inp.getAttribute('data-cg-gname'));
+          cgDraft[idx].name = inp.value.trim().slice(0, 40);
+          renderCustomGroupsModal();
+        });
+      });
+      grid.querySelectorAll('[data-cg-delg]').forEach((b) => b.addEventListener('click', () => {
+        const idx = Number(b.getAttribute('data-cg-delg'));
+        cgDraft.splice(idx, 1);
+        if (cgTargetIdx >= cgDraft.length) cgTargetIdx = Math.max(0, cgDraft.length - 1);
+        renderCustomGroupsModal();
+      }));
+      grid.querySelectorAll('[data-cg-ab]').forEach((b) => b.addEventListener('click', () => {
+        const [gi, mi] = b.getAttribute('data-cg-ab').split(':').map(Number);
+        cgDraft[gi].members[mi].ab = cgDraft[gi].members[mi].ab === 'A' ? 'B' : 'A';
+        renderCustomGroupsModal();
+      }));
+      grid.querySelectorAll('[data-cg-mv]').forEach((sel) => sel.addEventListener('change', () => {
+        const [gi, mi] = sel.getAttribute('data-cg-mv').split(':').map(Number);
+        const toGi = Number(sel.value);
+        if (toGi === gi) return;
+        const [mem] = cgDraft[gi].members.splice(mi, 1);
+        cgDraft[toGi].members.push(mem);
+        renderCustomGroupsModal();
+      }));
+      grid.querySelectorAll('[data-cg-rm]').forEach((b) => b.addEventListener('click', () => {
+        const [gi, mi] = b.getAttribute('data-cg-rm').split(':').map(Number);
+        cgDraft[gi].members.splice(mi, 1);
+        renderCustomGroupsModal();
+      }));
+
+      const totalAssigned = assigned.size;
+      $('cg-status').textContent = `${totalAssigned} / ${presNames.length} assigned` + (unassigned.length ? ` • ${unassigned.length} unassigned` : '');
+      $('btn-cg-apply').disabled = totalAssigned === 0;
     }
 
     function renderGrid() {
@@ -2750,7 +3092,7 @@
           : [];
         return `
         <div class="card g-card ${S.hiGroup === g.id ? 'highlight' : ''}">
-          <div class="g-head"><h3 class="g-title">Group ${g.id}</h3><span class="pill">${g.members.length} ${g.members.length === 1 ? 'member' : 'members'}</span></div>
+          <div class="g-head"><h3 class="g-title">${esc(getGroupLabel(g))}</h3><span class="pill">${g.members.length} ${g.members.length === 1 ? 'member' : 'members'}</span></div>
           <ul class="m-list">
             ${g.members.map((m, idx) => {
               const role = rolePool.length ? rolePool[(idx + S.roleOff) % rolePool.length] : '';
@@ -2782,12 +3124,12 @@
       if (S.spotBusy) return;
       getCtx();
       if (!S.groups.length) { toast('Make groups first'); return; }
-      const lbls = S.groups.map((g) => `Group ${g.id}`);
+      const lbls = S.groups.map((g) => getGroupLabel(g));
       let pool = S.noRepeats ? S.grpPool.filter((l) => lbls.includes(l)) : lbls;
       if (!pool.length) pool = [...lbls];
       const win = pool[Math.floor(Math.random() * pool.length)];
       if (S.noRepeats) S.grpPool = pool.filter((l) => l !== win);
-      const grp = S.groups.find((g) => `Group ${g.id}` === win);
+      const grp = S.groups.find((g) => getGroupLabel(g) === win);
       S.hiGroup = grp ? grp.id : null;
       renderGrid();
       runSpotlight('group', lbls, win, grp ? grp.members.map((m) => m.name).join(' • ') : '');
@@ -2844,7 +3186,7 @@
       if (m === 'new') {
         if (!v) { toast('Please enter a roster name'); $('mc-in').focus(); return; }
         const id = 'c_' + Date.now();
-        S.classes.push({ id, name: v, students: [], roles: defRoles(), keepApart: [], groupSize: 4 });
+        S.classes.push({ id, name: v, students: [], roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [] });
         S.classId = id;
       } else if (m === 'rename') {
         if (!v) { toast('Please enter a roster name'); $('mc-in').focus(); return; }
@@ -2895,7 +3237,7 @@
           stopTimer();
           applyLoadedStore(clean);
           S.activeTpl = null;
-          resetGroupState(true);
+          loadActiveRosterGroups();
           saveStore();
           syncPrefsUI();
           applyTheme(S.theme);
@@ -3179,7 +3521,7 @@
       // Group Selector
       $('sel-class').addEventListener('change', (e) => {
         S.classId = e.target.value;
-        resetGroupState(true);
+        loadActiveRosterGroups();
         saveStore(); renderGroupsTab();
       });
       $('btn-c-new').addEventListener('click', () => openClassM('new'));
@@ -3213,7 +3555,9 @@
         const prevKaLen = cls.keepApart.length;
         cls.keepApart = cls.keepApart.filter(([a, b]) => set.has(a) && set.has(b));
         const dropped = prevKaLen - cls.keepApart.length;
-        resetGroupState(true);
+        cls.lastGroups = sanitizeGroupList(cls.lastGroups, set);
+        cls.savedGroupSets = sanitizeSavedGroupSets(cls.savedGroupSets, set);
+        loadActiveRosterGroups();
         saveStore(); $('ros-wrap').classList.add('hidden'); renderGroupsTab();
         if (dropped > 0) toast(`Saved ${names.length} participants (${dropped} keep-apart rule${dropped === 1 ? '' : 's'} dropped)`);
         else toast(`Saved ${names.length} participants`);
@@ -3263,6 +3607,94 @@
         window.print();
       });
       $('btn-make').addEventListener('click', makeGroups);
+      $('btn-custom-grp').addEventListener('click', openCustomGroupsModal);
+      $('btn-cg-x').addEventListener('click', () => closeM('m-custom'));
+      $('btn-cg-cancel').addEventListener('click', () => closeM('m-custom'));
+      $('btn-cg-add').addEventListener('click', () => {
+        if (cgDraft.length >= 24) { toast('Maximum 24 groups'); return; }
+        cgDraft.push({ id: cgDraft.length + 1, name: '', members: [] });
+        cgTargetIdx = cgDraft.length - 1;
+        renderCustomGroupsModal();
+      });
+      $('btn-cg-fill').addEventListener('click', () => {
+        const cls = getCls();
+        if (!cls) return;
+        if (!cgDraft.length) {
+          const presCount = cls.students.filter((s) => s.present).length;
+          const n = Math.max(2, Math.min(12, Math.round(Math.max(2, presCount) / (cls.groupSize || 4))));
+          cgDraft = Array.from({ length: n }, (_, i) => ({ id: i + 1, name: '', members: [] }));
+        }
+        const assigned = new Set();
+        cgDraft.forEach((g) => g.members.forEach((m) => assigned.add(m.name)));
+        const rem = shuffle(cls.students.filter((s) => s.present).map((s) => s.name).filter((n) => !assigned.has(n)));
+        if (!rem.length) { toast('No unassigned participants left'); return; }
+        rem.forEach((nm) => {
+          let bestGi = 0;
+          for (let i = 1; i < cgDraft.length; i++) {
+            if (cgDraft[i].members.length < cgDraft[bestGi].members.length) bestGi = i;
+          }
+          cgDraft[bestGi].members.push({ name: nm, ab: cgDraft[bestGi].members.length % 2 === 0 ? 'A' : 'B' });
+        });
+        renderCustomGroupsModal();
+      });
+      $('btn-cg-clear').addEventListener('click', async () => {
+        const hasAny = cgDraft.some((g) => g.members.length > 0);
+        if (!hasAny) return;
+        const ok = await askConfirm({
+          title: 'Clear Draft Assignments?',
+          message: 'Move every participant back to the Unassigned list?',
+          okLabel: 'Clear Assignments',
+          cancelLabel: 'Cancel',
+          danger: true,
+        });
+        if (!ok) return;
+        cgDraft.forEach((g) => { g.members = []; });
+        renderCustomGroupsModal();
+      });
+      $('btn-cg-apply').addEventListener('click', () => {
+        const cls = getCls();
+        if (!cls) return;
+        const clean = cgDraft.filter((g) => g.members.length > 0).map((g, i) => ({
+          id: i + 1,
+          name: (g.name || '').trim().slice(0, 40),
+          members: g.members.map((m) => ({ name: m.name, ab: m.ab === 'B' ? 'B' : 'A' })),
+        }));
+        if (!clean.length) { toast('Add at least one participant to a group'); return; }
+        S.groups = cloneGroups(clean);
+        S.roleOff = 0; S.grpPool = []; S.hiGroup = null;
+        cls.lastGroups = cloneGroups(clean);
+        $('ka-warn').classList.add('hidden');
+        saveStore(); renderGrid(); closeM('m-custom');
+        toast(`Applied ${clean.length} custom ${clean.length === 1 ? 'group' : 'groups'} (saved)`);
+      });
+      $('btn-gs-save').addEventListener('click', () => {
+        const cls = getCls();
+        if (!cls) return;
+        const name = $('in-gs-name').value.trim().slice(0, 60);
+        if (!name) { toast('Enter a name for this saved group set'); $('in-gs-name').focus(); return; }
+        const cleanDraft = cgDraft.filter((g) => g.members.length > 0).map((g, i) => ({
+          id: i + 1,
+          name: (g.name || '').trim().slice(0, 40),
+          members: g.members.map((m) => ({ name: m.name, ab: m.ab === 'B' ? 'B' : 'A' })),
+        }));
+        const source = cleanDraft.length ? cleanDraft : cloneGroups(S.groups);
+        if (!source.length) { toast('Build or generate groups first to save them'); return; }
+        if (!Array.isArray(cls.savedGroupSets)) cls.savedGroupSets = [];
+        const existingIdx = cls.savedGroupSets.findIndex((st) => st.name.toLowerCase() === name.toLowerCase());
+        const entry = {
+          id: existingIdx >= 0 ? cls.savedGroupSets[existingIdx].id : ('gs_' + Date.now()),
+          name,
+          groups: cloneGroups(source),
+          savedAt: new Date().toISOString(),
+        };
+        if (existingIdx >= 0) cls.savedGroupSets[existingIdx] = entry;
+        else cls.savedGroupSets.unshift(entry);
+        cls.savedGroupSets = cls.savedGroupSets.slice(0, 20);
+        saveStore();
+        $('in-gs-name').value = '';
+        renderCustomGroupsModal();
+        toast(`Saved "${name}"`);
+      });
       $('btn-rot').addEventListener('click', () => { if (!S.groups.length) { toast('Make groups first'); return; } S.roleOff++; renderGrid(); });
       $('chk-ab').addEventListener('change', (e) => { S.abSplit = e.target.checked; saveStore(); if (S.groups.length) renderGrid(); });
       $('chk-norep').addEventListener('change', (e) => { S.noRepeats = e.target.checked; saveStore(); updateNoRep(); });
@@ -3480,6 +3912,7 @@
       });
 
       // Initial Render
+      loadActiveRosterGroups();
       syncPrefsUI();
       applyTheme(S.theme, true);
       renderTimer();
