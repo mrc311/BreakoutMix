@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>Co-op Classroom</title>
   <style>
-    /* ==================== 6 THEMES (CSS VARIABLES) ==================== */
+    /* ==================== 7 THEMES (CSS VARIABLES) ==================== */
     :root, [data-theme="light"] {
       --bg: #f8fafc; --card: #ffffff; --subtle: #f1f5f9;
       --text: #0f172a; --muted: #475569; --border: #cbd5e1;
@@ -70,6 +70,46 @@
       --accent: #0369a1; --accent-h: #075985; --accent-fg: #ffffff;
       --ring-track: #bae6fd; --ring-ok: #0369a1; --ring-warn: #b45309; --ring-crit: #be123c;
     }
+    [data-theme="corporate"] {
+      --bg: #eef1f5; --card: #ffffff; --subtle: #f4f6f9;
+      --text: #0b192c; --muted: #4b5c74; --border: #c9d2de;
+      --accent: #1e3a5f; --accent-h: #152b47; --accent-fg: #ffffff;
+      --ring-track: #dde3ec; --ring-ok: #1e3a5f; --ring-warn: #b45309; --ring-crit: #9f1239;
+      --danger: #9f1239; --danger-bg: rgba(159,18,57,.09);
+      --ok: #166534; --ok-bg: rgba(22,101,52,.10);
+      --warn: #92400e; --warn-bg: rgba(180,83,9,.11);
+      --toast-bg: #0b192c; --toast-fg: #f8fafc; --toast-border: rgba(255,255,255,.14);
+      --shadow: 0 1px 3px rgba(11,25,44,.06), 0 4px 14px rgba(11,25,44,.05);
+      --shadow-lg: 0 18px 40px rgba(11,25,44,.18);
+      --bg-img: none;
+    }
+    [data-theme="corporate"] header { border-bottom: 2px solid #1e3a5f; box-shadow: 0 1px 6px rgba(11,25,44,.08); }
+    [data-theme="corporate"] .brand-logo { border-radius: 6px; letter-spacing: -.03em; }
+    [data-theme="corporate"] .brand-title { letter-spacing: -.025em; }
+    [data-theme="corporate"] .tabs { border-radius: 8px; }
+    [data-theme="corporate"] .tab-btn { border-radius: 6px; font-weight: 700; }
+    [data-theme="corporate"] .card { border-radius: 12px; }
+    [data-theme="corporate"] .banner { border-radius: 12px; }
+    [data-theme="corporate"] .banner-now { border-width: 1px; border-left: 5px solid var(--accent); }
+    [data-theme="corporate"] .btn { border-radius: 8px; }
+    [data-theme="corporate"] .btn-lg { border-radius: 10px; }
+    [data-theme="corporate"] .input { border-radius: 7px; }
+    [data-theme="corporate"] .seat-pill { border-radius: 8px; }
+    [data-theme="corporate"] .seat-pill.active { transform: none; }
+    [data-theme="corporate"] .btn-indigo { background: #1e3a5f; color: #ffffff; }
+    [data-theme="corporate"] .btn-indigo:hover { background: #152b47; }
+    [data-theme="corporate"] .btn-amber { background: #9a6700; color: #ffffff; }
+    [data-theme="corporate"] .btn-amber:hover { background: #7d5300; }
+    [data-theme="corporate"] .ab-a { background: #1e3a5f; }
+    [data-theme="corporate"] .ab-b { background: #64748b; }
+    [data-theme="corporate"] .modal { border-radius: 14px; border-width: 1px; }
+    [data-theme="corporate"] .popover { border-radius: 12px; }
+    [data-theme="corporate"] .theme-opt { border-radius: 8px; }
+    [data-theme="corporate"] .digits { font-weight: 800; letter-spacing: -.04em; }
+    [data-theme="corporate"] .turn-big { letter-spacing: -.025em; }
+    [data-theme="corporate"] .g-card.highlight { border-width: 2px; box-shadow: 0 0 0 3px rgba(30,58,95,.18); }
+    [data-theme="corporate"] .active-tpl { border-radius: 10px; border-width: 1px; border-left: 4px solid var(--accent); }
+    [data-theme="corporate"] .update-bar { border-radius: 10px; border-width: 1px; border-left: 4px solid var(--accent); }
 
     /* ==================== BASE & LAYOUT ==================== */
     *, *::before, *::after { box-sizing: border-box; }
@@ -230,7 +270,7 @@
 
     /* ==================== POPOVERS (OUTSIDE HEADER) & MODALS ==================== */
     .popover {
-      position: fixed; z-index: 9999; width: 230px;
+      position: fixed; z-index: 9999; width: 252px;
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       box-shadow: var(--shadow-lg); padding: 8px; display: flex; flex-direction: column; gap: 4px;
     }
@@ -694,7 +734,7 @@
 
   <!-- ==================== POPOVERS (DIRECT CHILDREN OF BODY) ==================== -->
   <div id="pop-theme" class="popover hidden" role="dialog" aria-label="Themes">
-    <div class="label-xs" style="padding:4px 6px;">Classroom Themes</div>
+    <div class="label-xs" style="padding:4px 6px;">Display Themes</div>
     <div id="theme-list" style="display:flex;flex-direction:column;gap:4px;"></div>
   </div>
 
@@ -895,6 +935,7 @@
       { id: 'space', name: 'Space Explorer', swatch: '#8b5cf6', confetti: ['#8b5cf6','#38bdf8','#f472b6','#fbbf24'] },
       { id: 'jungle', name: 'Jungle Adventure', swatch: '#059669', confetti: ['#059669','#84cc16','#f59e0b','#14b8a6'] },
       { id: 'ocean', name: 'Ocean Splash', swatch: '#0284c7', confetti: ['#0284c7','#06b6d4','#38bdf8','#f59e0b'] },
+      { id: 'corporate', name: 'Corporate & Conference', swatch: '#1e3a5f', confetti: ['#1e3a5f','#3b5b84','#9a6700','#64748b'] },
     ];
 
     // Compact Data-Driven Sound Table: notes = [[freq, startOffset, duration, waveType, gain], ...]
