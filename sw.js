@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coop-classroom-pwa-v12';
+const CACHE_NAME = 'breakoutmix-pwa-v1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,7 +28,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith('coop-classroom-pwa-') && key !== CACHE_NAME)
+          .filter((key) => (key.startsWith('breakoutmix-pwa-') || key.startsWith('coop-classroom-pwa-')) && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     )

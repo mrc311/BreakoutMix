@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Co-op Groups",
-  "short_name": "Co-op Groups",
-  "description": "Turn Timer, balanced Group Selector, and Spotlight Picker for conferences, workshops, teams, and classrooms.",
+  "name": "BreakoutMix",
+  "short_name": "BreakoutMix",
+  "description": "Fair groups. Timed turns. Zero friction. Turn Timer, balanced Group Selector, and Spotlight Picker for workshops, conferences, teams, and sessions.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

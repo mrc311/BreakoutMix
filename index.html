@@ -3,16 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Turn Timer, balanced Group Selector, and Spotlight Picker for conferences, workshops, teams, and classrooms." />
+  <meta name="description" content="Fair groups. Timed turns. Zero friction. Turn Timer, balanced Group Selector, and Spotlight Picker for workshops, conferences, teams, and sessions." />
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Co-op Groups" />
+  <meta name="apple-mobile-web-app-title" content="BreakoutMix" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="canonical" href="https://breakoutmix.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BreakoutMix" />
+  <meta property="og:title" content="BreakoutMix — Fair groups. Timed turns. Zero friction." />
+  <meta property="og:description" content="Turn Timer, balanced Group Selector, and Spotlight Picker for workshops, conferences, teams, and sessions." />
+  <meta property="og:url" content="https://breakoutmix.com/" />
+  <meta property="og:image" content="https://breakoutmix.com/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="BreakoutMix — Fair groups. Timed turns. Zero friction." />
+  <meta name="twitter:description" content="Fair groups. Timed turns. Zero friction. Built for workshops, conferences, teams, and sessions." />
+  <meta name="twitter:image" content="https://breakoutmix.com/icons/icon-512.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
-  <title>Co-op Groups — Turn Timer &amp; Group Selector</title>
+  <title>BreakoutMix — Fair groups. Timed turns. Zero friction.</title>
   <style>
     /* ==================== 7 THEMES (CSS VARIABLES) ==================== */
     :root, [data-theme="light"] {
@@ -548,8 +559,8 @@
   <header>
     <div class="header-in">
       <div class="brand">
-        <div class="brand-logo">C</div>
-        <span class="brand-title">Co-op Groups</span>
+        <div class="brand-logo" aria-hidden="true">B</div>
+        <span class="brand-title">BreakoutMix</span>
       </div>
       <nav class="tabs" role="tablist" aria-label="Main Tabs">
         <button id="tab-timer" type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-timer">Turn Timer</button>
@@ -879,11 +890,11 @@
   <div id="m-auth" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div class="modal">
       <div class="row-between">
-        <h3 id="auth-title" class="m-title">Account</h3>
+        <h3 id="auth-title" class="m-title">BreakoutMix Account</h3>
         <button id="btn-auth-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Account">&times;</button>
       </div>
       <div id="auth-warn-bar" class="warn-bar">
-        <strong>Cloud Sync Ready</strong> — sign in or create an account to save and sync your rosters across devices. Everything also stays saved locally.
+        <strong>Cloud Sync Ready</strong> — fair groups, timed turns, zero friction. Sign in or create an account to save and sync your rosters across devices. Everything also stays saved locally.
       </div>
       <div id="g-signin-wrap" class="hidden" style="display:flex;justify-content:center;width:100%;"></div>
       <button id="btn-auth-google" type="button" class="btn" style="padding:10px;">Continue with Google</button>
@@ -976,7 +987,7 @@
         label: 'Turn Chime (Between Turns)',
         opts: {
           bell:      { label: 'Warm Bell',      notes: [[523,0,.35,'triangle',.35],[784,.2,.5,'triangle',.38]] },
-          desk:      { label: 'Desk Ding',      notes: [[1568,0,.6,'sine',.32],[3136,0,.35,'sine',.14]] },
+          desk:      { label: 'Bell Ding',      notes: [[1568,0,.6,'sine',.32],[3136,0,.35,'sine',.14]] },
           warm:      { label: 'Warm Chime',     notes: [[440,0,.35,'sine',.32],[554,.12,.45,'sine',.32],[659,.24,.55,'sine',.3]] },
           xylo:      { label: 'Xylophone Ding', notes: [[1046,0,.22,'sine',.3],[1318,.08,.25,'sine',.28]] },
           zen:       { label: 'Zen Gong',       notes: [[261,0,1.2,'sine',.36],[523,0,.9,'sine',.14]] },
@@ -2619,7 +2630,7 @@
     function renderGrid() {
       const grid = $('g-grid');
       const cls = getCls();
-      $('print-title').textContent = cls && S.groups.length ? `${cls.name} — Groups (${S.groups.length})` : '';
+      $('print-title').textContent = cls && S.groups.length ? `BreakoutMix — ${cls.name} (${S.groups.length} ${S.groups.length === 1 ? 'Group' : 'Groups'})` : '';
       if (!S.groups.length) {
         grid.classList.add('is-empty');
         grid.style.removeProperty('--gcols');
@@ -2749,7 +2760,7 @@
     // ==================== BACKUP EXPORT / IMPORT ====================
     function exportBackup() {
       const payload = {
-        app: 'coop_classroom',
+        app: 'breakoutmix',
         version: 4,
         exportedAt: new Date().toISOString(),
         data: {
@@ -2764,7 +2775,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `coop-classroom-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `breakoutmix-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
