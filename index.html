@@ -449,7 +449,7 @@
 
       /* Tab 2: Full-viewport Proportional 16:9 Group Selector */
       .groups-wrap {
-        flex: 1; min-height: 0; height: 100%;
+        flex: 1 0 auto; min-height: 100%;
         gap: clamp(8px, 1.2dvh, 14px);
       }
       .groups-wrap > .bar, .groups-wrap > .collapsible, .groups-wrap > .warn-bar { flex-shrink: 0; }
@@ -474,9 +474,9 @@
       .warn-bar { padding: 6px 12px; font-size: 12px; }
 
       .groups-grid {
-        flex: 1; min-height: 0; overflow-y: auto;
+        flex: 1 0 auto;
         grid-template-columns: repeat(var(--gcols, 3), minmax(0, 1fr));
-        grid-auto-rows: minmax(0, 1fr);
+        grid-auto-rows: 1fr;
         gap: clamp(10px, 1.4dvh, 18px);
         align-content: stretch;
       }
@@ -489,14 +489,13 @@
       .g-card {
         padding: clamp(10px, 1.5dvh, 22px) clamp(12px, 1.3vw, 22px);
         gap: clamp(6px, 1dvh, 12px);
-        min-height: 0; overflow: hidden;
       }
       .g-head { padding-bottom: clamp(5px, 0.75dvh, 10px); flex-shrink: 0; }
       .g-title { font-size: clamp(16px, min(2.8dvh, 1.7vw), 30px); }
       .g-head .pill { padding: clamp(3px, 0.45dvh, 7px) clamp(9px, 0.8vw, 14px); font-size: clamp(11px, 1.3dvh, 15px); }
-      .m-list { flex: 1; min-height: 0; justify-content: space-evenly; gap: clamp(5px, 0.85dvh, 11px); overflow-y: auto; }
-      .m-row { flex: 1; max-height: 78px; padding: clamp(5px, 1.1dvh, 14px) clamp(9px, 0.95vw, 16px); border-radius: 10px; }
-      .m-name { font-size: clamp(13px, min(2.4dvh, 1.45vw), 26px); }
+      .m-list { flex: 1; justify-content: space-evenly; gap: clamp(5px, 0.85dvh, 11px); }
+      .m-row { flex: 0 0 auto; padding: clamp(6px, 1.05dvh, 14px) clamp(9px, 0.95vw, 16px); border-radius: 10px; }
+      .m-name { font-size: clamp(13px, min(2.3dvh, 1.45vw), 24px); }
       .ab { width: clamp(22px, min(3dvh, 1.8vw), 34px); height: clamp(22px, min(3dvh, 1.8vw), 34px); font-size: clamp(11px, 1.4dvh, 16px); }
       .r-tag { padding: clamp(2px, 0.45dvh, 6px) clamp(8px, 0.7vw, 13px); font-size: clamp(10.5px, min(1.5dvh, 0.9vw), 15px); }
 
@@ -506,7 +505,7 @@
       .groups-grid[data-rows="3"] .g-title,
       .groups-grid[data-rows="4"] .g-title { font-size: clamp(14px, 2dvh, 21px); }
       .groups-grid[data-rows="3"] .m-row,
-      .groups-grid[data-rows="4"] .m-row { max-height: none; padding: clamp(3px, 0.6dvh, 7px) 8px; }
+      .groups-grid[data-rows="4"] .m-row { padding: clamp(4px, 0.65dvh, 8px) 8px; }
       .groups-grid[data-rows="3"] .m-name,
       .groups-grid[data-rows="4"] .m-name { font-size: clamp(12px, 1.7dvh, 18px); }
     }
