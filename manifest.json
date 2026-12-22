@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Co-op Classroom",
-  "short_name": "Co-op Class",
-  "description": "Classroom cooperative learning Turn Timer and Group Selector with templates, keep-apart rules, and spotlight picker.",
+  "name": "Co-op Groups",
+  "short_name": "Co-op Groups",
+  "description": "Turn Timer, balanced Group Selector, and Spotlight Picker for conferences, workshops, teams, and classrooms.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

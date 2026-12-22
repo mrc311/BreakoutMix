@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Classroom cooperative learning Turn Timer and Group Selector with templates, keep-apart rules, and spotlight picker." />
+  <meta name="description" content="Turn Timer, balanced Group Selector, and Spotlight Picker for conferences, workshops, teams, and classrooms." />
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Co-op Class" />
+  <meta name="apple-mobile-web-app-title" content="Co-op Groups" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
-  <title>Co-op Classroom</title>
+  <title>Co-op Groups — Turn Timer &amp; Group Selector</title>
   <style>
     /* ==================== 7 THEMES (CSS VARIABLES) ==================== */
     :root, [data-theme="light"] {
@@ -336,114 +336,129 @@
     @media (min-width: 1024px) and (min-height: 600px) {
       html, body { height: 100dvh; overflow: hidden; }
       .header-in {
-        max-width: 1840px; padding: 7px clamp(14px, 1.8vw, 28px);
+        max-width: none; width: 100%;
+        padding: clamp(7px, 0.9dvh, 12px) clamp(16px, 2vw, 36px);
         flex-wrap: nowrap;
       }
-      .brand-logo { width: 32px; height: 32px; font-size: 16px; }
-      .brand-title { font-size: 17px; }
-      .tab-btn { padding: 7px 16px; font-size: 14px; }
-      .utils { flex-wrap: nowrap; }
+      .brand-logo {
+        width: clamp(32px, 3.6dvh, 42px); height: clamp(32px, 3.6dvh, 42px);
+        font-size: clamp(16px, 1.9dvh, 22px);
+      }
+      .brand-title { font-size: clamp(17px, 2dvh, 23px); }
+      .tab-btn { padding: clamp(7px, 0.85dvh, 11px) clamp(16px, 1.4vw, 24px); font-size: clamp(14px, 1.55dvh, 18px); }
+      .utils { flex-wrap: nowrap; gap: clamp(6px, 0.6vw, 10px); }
+      .utils .btn { padding: clamp(7px, 0.8dvh, 11px) clamp(11px, 0.95vw, 16px); font-size: clamp(13px, 1.4dvh, 16px); }
 
       main {
-        max-width: 1840px; flex: 1; min-height: 0; overflow: auto;
-        padding: clamp(8px, 1.2dvh, 14px) clamp(14px, 1.8vw, 28px);
+        max-width: none; width: 100%; flex: 1; min-height: 0; overflow: auto;
+        padding: clamp(10px, 1.5dvh, 22px) clamp(16px, 2vw, 36px);
         display: flex; flex-direction: column;
       }
 
-      /* Tab 1: Two-column 16:9 Smartboard Turn Timer */
+      /* Tab 1: Proportional Full-Screen 2-Column Turn Timer */
       .timer-wrap {
         flex: 1; min-height: 0; height: 100%;
-        display: grid; grid-template-columns: minmax(340px, 1fr) minmax(440px, 1.05fr);
-        align-items: center; gap: clamp(18px, 3vw, 48px);
+        display: grid; grid-template-columns: minmax(340px, 1.08fr) minmax(460px, 1fr);
+        align-items: center; gap: clamp(20px, 3vw, 56px);
       }
       .timer-stage {
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: clamp(10px, 1.8dvh, 22px); min-width: 0; min-height: 0;
+        gap: clamp(12px, 2.2dvh, 28px); min-width: 0; min-height: 0; height: 100%;
       }
       .timer-side {
         display: flex; flex-direction: column; justify-content: center; align-items: stretch;
-        gap: clamp(8px, 1.4dvh, 16px); min-width: 0; min-height: 0;
+        gap: clamp(10px, 1.7dvh, 22px); min-width: 0; min-height: 0; height: 100%;
       }
       .timer-stage > *, .timer-side > * { order: initial; }
       .ring-box {
-        width: clamp(220px, min(46dvh, 30vw), 430px);
-        height: clamp(220px, min(46dvh, 30vw), 430px);
+        width: clamp(240px, min(58dvh, 36vw), 620px);
+        height: clamp(240px, min(58dvh, 36vw), 620px);
       }
-      .digits { font-size: clamp(58px, min(11.5dvh, 7.5vw), 112px); }
-      .t-state { font-size: clamp(12px, 1.6dvh, 16px); margin-top: 8px; }
-      .seat-pill { padding: clamp(7px, 1dvh, 11px) clamp(14px, 1.3vw, 22px); font-size: clamp(13px, 1.1vw, 16px); }
-      .t-controls .btn-lg { padding: clamp(11px, 1.5dvh, 16px) clamp(20px, 2vw, 32px); font-size: clamp(16px, 1.4vw, 21px); }
+      .digits { font-size: clamp(64px, min(14.5dvh, 9vw), 156px); }
+      .t-state { font-size: clamp(13px, min(2.1dvh, 1.3vw), 22px); margin-top: clamp(6px, 1dvh, 12px); }
+      .seat-pill {
+        padding: clamp(8px, 1.2dvh, 15px) clamp(15px, 1.5vw, 28px);
+        font-size: clamp(14px, min(2dvh, 1.2vw), 21px);
+      }
+      .t-controls { gap: clamp(8px, 1vw, 16px); }
+      .t-controls .btn-lg {
+        padding: clamp(12px, 1.8dvh, 22px) clamp(22px, 2.2vw, 44px);
+        font-size: clamp(17px, min(2.4dvh, 1.5vw), 26px);
+      }
+      .t-tip { font-size: clamp(12px, 1.45dvh, 16px); }
 
       .active-tpl, .banners, .quick-tpls, .timer-side .collapsible { max-width: none; }
-      .active-tpl { padding: clamp(8px, 1.1dvh, 12px) 16px; }
-      .banners { grid-template-columns: 1fr; gap: clamp(8px, 1.2dvh, 14px); }
-      .banner { padding: clamp(12px, 1.9dvh, 24px) clamp(16px, 1.8vw, 28px); }
-      .turn-big { font-size: clamp(30px, min(5.4dvh, 3.6vw), 56px); }
-      .turn-next { font-size: clamp(20px, min(3.4dvh, 2.2vw), 34px); }
-      .quick-tpls { justify-content: flex-start; }
-      .tpl-chip { padding: 5px 11px; font-size: 12px; }
-      .timer-side .col-head { padding: clamp(8px, 1.1dvh, 12px) 16px; font-size: 14px; }
-      .timer-side .col-body { padding: clamp(9px, 1.2dvh, 14px) 16px; gap: clamp(7px, 1.1dvh, 11px); }
-      .timer-side .grid-2 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 10px 14px; }
-      .timer-side [data-dur], .timer-side [data-ts] { padding: 6px 9px; font-size: 13px; }
-      .timer-side #in-dur { width: 64px; padding: 5px 6px; font-size: 13px; }
-      .timer-side .col-body > .t-set-foot { gap: 8px; padding-top: 8px; }
-      .timer-side .col-body > .t-set-foot .row { gap: 8px; flex-wrap: nowrap; }
-      .timer-side .col-body .chk { font-size: 13px; white-space: nowrap; }
-      .timer-side #btn-studio, .timer-side #btn-test-snd { padding: 7px 11px; font-size: 13px; white-space: nowrap; }
+      .active-tpl { padding: clamp(9px, 1.2dvh, 15px) clamp(14px, 1.4vw, 22px); font-size: clamp(14px, 1.5dvh, 18px); }
+      .banners { grid-template-columns: 1fr; gap: clamp(10px, 1.5dvh, 20px); }
+      .banner { padding: clamp(14px, 2.5dvh, 34px) clamp(18px, 2.2vw, 36px); }
+      .banner .label-xs { font-size: clamp(11px, 1.35dvh, 15px); }
+      .banner .pill { padding: clamp(5px, 0.7dvh, 10px) clamp(12px, 1.1vw, 20px); font-size: clamp(13px, 1.55dvh, 18px); }
+      .turn-big { font-size: clamp(32px, min(6.4dvh, 4.1vw), 78px); }
+      .turn-next { font-size: clamp(22px, min(4dvh, 2.5vw), 46px); }
+      .quick-tpls { justify-content: flex-start; gap: clamp(6px, 0.6vw, 10px); }
+      .tpl-chip { padding: clamp(6px, 0.8dvh, 10px) clamp(11px, 0.9vw, 17px); font-size: clamp(12px, 1.35dvh, 15px); }
+      .timer-side .col-head { padding: clamp(9px, 1.3dvh, 16px) clamp(16px, 1.4vw, 24px); font-size: clamp(14px, 1.6dvh, 19px); }
+      .timer-side .col-body { padding: clamp(10px, 1.5dvh, 20px) clamp(16px, 1.4vw, 24px); gap: clamp(8px, 1.35dvh, 16px); }
+      .timer-side .grid-2 { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(10px, 1.4vw, 20px); }
+      .timer-side [data-dur], .timer-side [data-ts] { padding: clamp(6px, 0.9dvh, 11px) clamp(9px, 0.8vw, 15px); font-size: clamp(13px, 1.45dvh, 17px); }
+      .timer-side #in-dur { width: clamp(64px, 5vw, 88px); padding: clamp(5px, 0.8dvh, 10px) 8px; font-size: clamp(13px, 1.45dvh, 17px); }
+      .timer-side .col-body > .t-set-foot { gap: clamp(8px, 1vw, 14px); padding-top: clamp(8px, 1.1dvh, 14px); }
+      .timer-side .col-body > .t-set-foot .row { gap: clamp(8px, 1vw, 14px); flex-wrap: nowrap; }
+      .timer-side .col-body .chk { font-size: clamp(13px, 1.45dvh, 17px); white-space: nowrap; }
+      .timer-side #btn-studio, .timer-side #btn-test-snd { padding: clamp(7px, 1dvh, 12px) clamp(11px, 1vw, 18px); font-size: clamp(13px, 1.45dvh, 17px); white-space: nowrap; }
 
-      /* Sound Studio Modal: 2-column zero-scroll smartboard layout */
+      /* Sound Studio Modal: 2-column zero-scroll big-screen layout */
       #m-studio .modal.wide {
-        max-width: min(940px, 94vw);
+        max-width: min(1080px, 94vw);
         max-height: calc(100dvh - 24px);
-        padding: clamp(14px, 1.8dvh, 20px) 22px;
-        gap: clamp(8px, 1.1dvh, 12px);
+        padding: clamp(14px, 1.9dvh, 24px) clamp(20px, 2vw, 30px);
+        gap: clamp(8px, 1.2dvh, 14px);
       }
       #m-studio .studio-top-grid {
         display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-        gap: clamp(6px, 0.9dvh, 10px);
+        gap: clamp(6px, 0.9dvh, 12px);
       }
       #m-studio .studio-top-grid .sound-row { flex-wrap: nowrap; }
       #m-studio .studio-top-grid .row { flex-wrap: nowrap; gap: 6px; min-width: 0; }
       #m-studio .studio-rows {
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: clamp(6px, 0.9dvh, 10px);
+        gap: clamp(6px, 0.9dvh, 12px);
       }
       #m-studio .studio-rows .sound-row {
         flex-direction: column; align-items: stretch; gap: 5px;
-        padding: clamp(7px, 1dvh, 10px) 12px;
+        padding: clamp(7px, 1dvh, 12px) clamp(12px, 1vw, 16px);
       }
       #m-studio .studio-rows .sound-row:last-child:nth-child(odd) {
         grid-column: 1 / -1; flex-direction: row; align-items: center;
       }
       #m-studio .studio-rows .row { flex-wrap: nowrap; gap: 6px; }
-      #m-studio .studio-sel { flex: 1; min-width: 0; padding: 6px 9px; font-size: 13px; }
-      #m-studio .sound-row { padding: clamp(7px, 1dvh, 10px) 12px; }
-      #m-studio [data-pack] { padding: 6px 11px; font-size: 13px; }
+      #m-studio .studio-sel { flex: 1; min-width: 0; padding: clamp(6px, 0.8dvh, 9px) 10px; font-size: clamp(13px, 1.35dvh, 15px); }
+      #m-studio .sound-row { padding: clamp(7px, 1dvh, 12px) clamp(12px, 1vw, 16px); }
+      #m-studio [data-pack] { padding: clamp(6px, 0.8dvh, 9px) clamp(11px, 0.9vw, 16px); font-size: clamp(13px, 1.35dvh, 15px); }
 
-      /* Tab 2: Full-viewport 16:9 Smartboard Group Selector */
+      /* Tab 2: Full-viewport Proportional 16:9 Group Selector */
       .groups-wrap {
         flex: 1; min-height: 0; height: 100%;
-        gap: clamp(6px, 1dvh, 11px);
+        gap: clamp(8px, 1.2dvh, 14px);
       }
       .groups-wrap > .bar, .groups-wrap > .collapsible, .groups-wrap > .warn-bar { flex-shrink: 0; }
-      .bar, .action-bar { padding: clamp(6px, 0.9dvh, 10px) 14px; flex-wrap: nowrap; }
-      .action-bar .row { flex-wrap: nowrap; gap: 6px; }
-      .action-bar .btn, .action-bar .seg-btn { padding: 6px 10px; font-size: 12.5px; white-space: nowrap; }
-      .action-bar .btn-make { padding: 7px 14px; font-size: 13.5px; }
-      .action-bar .chk { font-size: 12.5px; white-space: nowrap; gap: 5px; }
-      .groups-wrap .col-head { padding: clamp(6px, 0.9dvh, 10px) 14px; font-size: 14px; }
-      .groups-wrap .col-body { padding: clamp(8px, 1.1dvh, 12px) 14px; gap: 8px; max-height: 36dvh; overflow-y: auto; }
+      .bar, .action-bar { padding: clamp(7px, 1dvh, 13px) clamp(14px, 1.3vw, 22px); flex-wrap: nowrap; }
+      .action-bar .row { flex-wrap: nowrap; gap: clamp(6px, 0.6vw, 10px); }
+      .action-bar .btn, .action-bar .seg-btn { padding: clamp(6px, 0.8dvh, 10px) clamp(10px, 0.85vw, 15px); font-size: clamp(12.5px, 1.35dvh, 15.5px); white-space: nowrap; }
+      .action-bar .btn-make { padding: clamp(7px, 0.9dvh, 11px) clamp(14px, 1.2vw, 22px); font-size: clamp(13.5px, 1.45dvh, 17px); }
+      .action-bar .chk { font-size: clamp(12.5px, 1.35dvh, 15.5px); white-space: nowrap; gap: 5px; }
+      .groups-wrap .col-head { padding: clamp(7px, 1dvh, 12px) clamp(14px, 1.3vw, 22px); font-size: clamp(14px, 1.55dvh, 17px); }
+      .groups-wrap .col-body { padding: clamp(8px, 1.1dvh, 14px) clamp(14px, 1.3vw, 22px); gap: clamp(8px, 1dvh, 12px); max-height: 36dvh; overflow-y: auto; }
       .setup-grid {
         display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-        gap: 8px 18px; align-items: start;
+        gap: clamp(8px, 1dvh, 12px) clamp(18px, 2vw, 28px); align-items: start;
       }
       .setup-divider { padding-top: 8px; }
-      .groups-wrap .chips { gap: 5px; }
-      .groups-wrap .s-chip { padding: 4px 8px; font-size: 12px; border-radius: 8px; }
-      .groups-wrap .roles-grid { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 6px; }
-      .groups-wrap .role-box { padding: 5px 8px; border-radius: 9px; }
-      .groups-wrap .role-box input[type="text"] { font-size: 12.5px; }
+      .groups-wrap .chips { gap: clamp(5px, 0.5vw, 8px); }
+      .groups-wrap .s-chip { padding: clamp(4px, 0.55dvh, 7px) clamp(8px, 0.7vw, 12px); font-size: clamp(12px, 1.3dvh, 14.5px); border-radius: 8px; }
+      .groups-wrap .roles-grid { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: clamp(6px, 0.6vw, 9px); }
+      .groups-wrap .role-box { padding: clamp(5px, 0.65dvh, 8px) clamp(8px, 0.7vw, 12px); border-radius: 9px; }
+      .groups-wrap .role-box input[type="text"] { font-size: clamp(12.5px, 1.35dvh, 15px); }
       .roster-ta { min-height: 82px; max-height: 150px; padding: 8px; font-size: 13px; }
       .warn-bar { padding: 6px 12px; font-size: 12px; }
 
@@ -451,33 +466,38 @@
         flex: 1; min-height: 0; overflow-y: auto;
         grid-template-columns: repeat(var(--gcols, 3), minmax(0, 1fr));
         grid-auto-rows: minmax(0, 1fr);
-        gap: clamp(8px, 1.1dvh, 13px);
+        gap: clamp(10px, 1.4dvh, 18px);
         align-content: stretch;
       }
-      .groups-grid.is-empty { grid-template-columns: 1fr; grid-auto-rows: auto; align-content: center; }
+      .groups-grid.is-empty { grid-template-columns: 1fr; grid-auto-rows: 1fr; align-content: stretch; }
+      .groups-grid.is-empty .empty-box {
+        display: flex; align-items: center; justify-content: center;
+        padding: clamp(32px, 8dvh, 100px) 32px;
+        font-size: clamp(16px, 2.2dvh, 26px);
+      }
       .g-card {
-        padding: clamp(9px, 1.2dvh, 14px) clamp(11px, 1.1vw, 16px);
-        gap: clamp(5px, 0.8dvh, 9px);
+        padding: clamp(10px, 1.5dvh, 22px) clamp(12px, 1.3vw, 22px);
+        gap: clamp(6px, 1dvh, 12px);
         min-height: 0; overflow: hidden;
       }
-      .g-head { padding-bottom: clamp(4px, 0.6dvh, 7px); flex-shrink: 0; }
-      .g-title { font-size: clamp(15px, min(2.1dvh, 1.3vw), 22px); }
-      .g-head .pill { padding: 3px 9px; font-size: 11px; }
-      .m-list { flex: 1; min-height: 0; justify-content: flex-start; gap: clamp(4px, 0.65dvh, 7px); overflow-y: auto; }
-      .m-row { padding: clamp(4px, 0.75dvh, 8px) clamp(8px, 0.8vw, 11px); border-radius: 10px; }
-      .m-name { font-size: clamp(12.5px, min(1.85dvh, 1.15vw), 18px); }
-      .ab { width: clamp(20px, 2.3dvh, 25px); height: clamp(20px, 2.3dvh, 25px); font-size: 11px; }
-      .r-tag { padding: 2px 7px; font-size: clamp(10px, 0.75vw, 12px); }
+      .g-head { padding-bottom: clamp(5px, 0.75dvh, 10px); flex-shrink: 0; }
+      .g-title { font-size: clamp(16px, min(2.8dvh, 1.7vw), 30px); }
+      .g-head .pill { padding: clamp(3px, 0.45dvh, 7px) clamp(9px, 0.8vw, 14px); font-size: clamp(11px, 1.3dvh, 15px); }
+      .m-list { flex: 1; min-height: 0; justify-content: space-evenly; gap: clamp(5px, 0.85dvh, 11px); overflow-y: auto; }
+      .m-row { flex: 1; max-height: 78px; padding: clamp(5px, 1.1dvh, 14px) clamp(9px, 0.95vw, 16px); border-radius: 10px; }
+      .m-name { font-size: clamp(13px, min(2.4dvh, 1.45vw), 26px); }
+      .ab { width: clamp(22px, min(3dvh, 1.8vw), 34px); height: clamp(22px, min(3dvh, 1.8vw), 34px); font-size: clamp(11px, 1.4dvh, 16px); }
+      .r-tag { padding: clamp(2px, 0.45dvh, 6px) clamp(8px, 0.7vw, 13px); font-size: clamp(10.5px, min(1.5dvh, 0.9vw), 15px); }
 
       /* Extra-dense polish when 3+ rows of groups are shown on 16:9 */
       .groups-grid[data-rows="3"] .g-card,
-      .groups-grid[data-rows="4"] .g-card { padding: 7px 10px; gap: 4px; }
+      .groups-grid[data-rows="4"] .g-card { padding: clamp(7px, 0.9dvh, 12px) clamp(10px, 0.9vw, 14px); gap: clamp(4px, 0.6dvh, 8px); }
       .groups-grid[data-rows="3"] .g-title,
-      .groups-grid[data-rows="4"] .g-title { font-size: clamp(14px, 1.8dvh, 18px); }
+      .groups-grid[data-rows="4"] .g-title { font-size: clamp(14px, 2dvh, 21px); }
       .groups-grid[data-rows="3"] .m-row,
-      .groups-grid[data-rows="4"] .m-row { padding: 3px 7px; }
+      .groups-grid[data-rows="4"] .m-row { max-height: none; padding: clamp(3px, 0.6dvh, 7px) 8px; }
       .groups-grid[data-rows="3"] .m-name,
-      .groups-grid[data-rows="4"] .m-name { font-size: clamp(12px, 1.55dvh, 15px); }
+      .groups-grid[data-rows="4"] .m-name { font-size: clamp(12px, 1.7dvh, 18px); }
     }
 
     @media (min-width: 1024px) and (max-width: 1279px) and (min-height: 600px) {
@@ -529,7 +549,7 @@
     <div class="header-in">
       <div class="brand">
         <div class="brand-logo">C</div>
-        <span class="brand-title">Co-op Classroom</span>
+        <span class="brand-title">Co-op Groups</span>
       </div>
       <nav class="tabs" role="tablist" aria-label="Main Tabs">
         <button id="tab-timer" type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-timer">Turn Timer</button>
@@ -636,7 +656,7 @@
     <section id="panel-groups" class="groups-wrap hidden" role="tabpanel" aria-labelledby="tab-groups">
       <div class="card bar row-between">
         <div class="row">
-          <label for="sel-class" class="label-xs">Class Period</label>
+          <label for="sel-class" class="label-xs">Roster</label>
           <select id="sel-class" class="input"></select>
           <span id="att-badge" class="badge-ok">24 / 24 Present</span>
         </div>
@@ -655,7 +675,7 @@
           <div class="setup-grid">
             <div class="setup-col">
               <div class="row-between">
-                <span class="label-xs">Click any student to toggle Present / Absent</span>
+                <span class="label-xs">Click any participant to toggle Present / Absent</span>
                 <div class="row">
                   <button id="btn-all-pres" type="button" class="btn">Mark All Present</button>
                   <button id="btn-edit-ros" type="button" class="btn btn-primary">Edit / Paste Roster</button>
@@ -663,7 +683,7 @@
               </div>
               <div id="att-chips" class="chips"></div>
               <div id="ros-wrap" class="hidden">
-                <textarea id="ros-ta" class="roster-ta" aria-label="Student roster, one name per line" placeholder="One student name per line..."></textarea>
+                <textarea id="ros-ta" class="roster-ta" aria-label="Participant roster, one name per line" placeholder="One name per line..."></textarea>
                 <div class="row" style="justify-content:flex-end;margin-top:8px;">
                   <button id="btn-ros-cancel" type="button" class="btn">Cancel</button>
                   <button id="btn-ros-save" type="button" class="btn btn-primary">Save Roster</button>
@@ -693,9 +713,9 @@
                 </div>
                 <div id="ka-drawer" class="ka-box hidden">
                   <div class="row">
-                    <select id="ka-a" class="input" aria-label="First student to keep apart" style="flex:1;min-width:110px;"></select>
+                    <select id="ka-a" class="input" aria-label="First participant to keep apart" style="flex:1;min-width:110px;"></select>
                     <strong aria-hidden="true">≠</strong>
-                    <select id="ka-b" class="input" aria-label="Second student to keep apart" style="flex:1;min-width:110px;"></select>
+                    <select id="ka-b" class="input" aria-label="Second participant to keep apart" style="flex:1;min-width:110px;"></select>
                     <button id="btn-ka-add" type="button" class="btn btn-primary">Add Rule</button>
                     <button id="btn-ka-clr" type="button" class="btn btn-danger">Clear All</button>
                   </div>
@@ -721,7 +741,7 @@
           <label class="chk"><input id="chk-norep" type="checkbox" checked /><span id="norep-lbl">No repeats</span></label>
           <button id="btn-rst-pool" type="button" class="btn">Reset Pool</button>
           <button id="btn-print" type="button" class="btn" title="Print Groups" aria-label="Print groups">🖨 Print</button>
-          <button id="btn-pick-stu" type="button" class="btn btn-indigo">🎯 Pick Random Student</button>
+          <button id="btn-pick-stu" type="button" class="btn btn-indigo">🎯 Pick Participant</button>
           <button id="btn-pick-grp" type="button" class="btn btn-amber">🎲 Pick Random Group</button>
         </div>
       </div>
@@ -740,7 +760,7 @@
 
   <div id="pop-account" class="popover hidden" role="dialog" aria-label="Account">
     <div class="label-xs" style="padding:4px 6px;">Account & Sync</div>
-    <div id="acc-status" style="padding:6px;font-size:12px;" class="muted"><strong>Local Only Mode</strong><br/>Classes saved in this browser.</div>
+    <div id="acc-status" style="padding:6px;font-size:12px;" class="muted"><strong>Local Only Mode</strong><br/>Rosters saved in this browser.</div>
     <button id="btn-open-auth" type="button" class="btn btn-primary" style="width:100%;">Sign In / Cloud Setup</button>
     <button id="btn-sync-now" type="button" class="btn hidden" style="width:100%;">↻ Sync Now</button>
     <button id="btn-sign-out" type="button" class="btn hidden" style="width:100%;">Sign Out</button>
@@ -774,9 +794,9 @@
 
   <div id="m-class" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mc-title">
     <div class="modal">
-      <h3 id="mc-title" class="m-title">New Class Period</h3>
+      <h3 id="mc-title" class="m-title">New Roster</h3>
       <p id="mc-desc" class="muted hidden" style="margin:0;font-size:14px;"></p>
-      <input id="mc-in" type="text" class="input" aria-label="Class period name" placeholder="e.g., Period 3 - Biology" style="padding:10px 12px;" />
+      <input id="mc-in" type="text" class="input" aria-label="Roster name" placeholder="e.g., Breakout A or Workshop Team" style="padding:10px 12px;" />
       <div class="row" style="justify-content:flex-end;">
         <button id="btn-mc-cancel" type="button" class="btn">Cancel</button>
         <button id="btn-mc-ok" type="button" class="btn btn-primary">Save</button>
@@ -789,14 +809,14 @@
       <div class="row-between">
         <div>
           <h3 id="st-title" class="m-title">🎵 Sound Studio</h3>
-          <div class="muted" style="font-size:13px;">Choose custom sounds for every classroom event</div>
+          <div class="muted" style="font-size:13px;">Choose custom sounds for every session event</div>
         </div>
         <button id="btn-st-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Sound Studio">&times;</button>
       </div>
       <div>
         <div class="label-xs" style="margin-bottom:6px;">Quick Sound Packs</div>
         <div class="row">
-          <button type="button" class="btn" data-pack="classic">🏫 Classic Classroom</button>
+          <button type="button" class="btn" data-pack="classic">🔔 Classic Chime</button>
           <button type="button" class="btn" data-pack="zen">🧘 Calm & Zen</button>
           <button type="button" class="btn" data-pack="gameshow">🎬 Game Show</button>
           <button type="button" class="btn" data-pack="arcade">🕹️ Retro Arcade</button>
@@ -836,7 +856,7 @@
     <div class="modal wide">
       <div class="row-between">
         <div>
-          <h3 id="tpl-title" class="m-title">📋 Cooperative Learning Templates</h3>
+          <h3 id="tpl-title" class="m-title">📋 Group Session Templates</h3>
           <div class="muted" style="font-size:13px;">One-click setups for Turn Timer, Group Size, A/B Split & Roles</div>
         </div>
         <button id="btn-tpl-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Templates">&times;</button>
@@ -846,7 +866,7 @@
         <button id="btn-tpl-new" type="button" class="btn btn-primary">+ Save Current as Template</button>
       </div>
       <div id="tpl-form" class="ka-box hidden">
-        <input id="in-tpl-name" type="text" class="input" aria-label="Template name" placeholder="Template name (e.g., Lab Partner Debrief)" />
+        <input id="in-tpl-name" type="text" class="input" aria-label="Template name" placeholder="Template name (e.g., Breakout Debrief)" />
         <div class="row" style="justify-content:flex-end;">
           <button id="btn-tpl-cancel" type="button" class="btn">Cancel</button>
           <button id="btn-tpl-save" type="button" class="btn btn-primary">Save Template</button>
@@ -859,15 +879,15 @@
   <div id="m-auth" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div class="modal">
       <div class="row-between">
-        <h3 id="auth-title" class="m-title">Teacher Account</h3>
-        <button id="btn-auth-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Teacher Account">&times;</button>
+        <h3 id="auth-title" class="m-title">Account</h3>
+        <button id="btn-auth-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Account">&times;</button>
       </div>
       <div id="auth-warn-bar" class="warn-bar">
-        <strong>Cloud Sync Ready</strong> — sign in or create an account to save and sync your classes across devices. Everything also stays saved locally.
+        <strong>Cloud Sync Ready</strong> — sign in or create an account to save and sync your rosters across devices. Everything also stays saved locally.
       </div>
       <div id="g-signin-wrap" class="hidden" style="display:flex;justify-content:center;width:100%;"></div>
       <button id="btn-auth-google" type="button" class="btn" style="padding:10px;">Continue with Google</button>
-      <input id="auth-email" type="email" class="input" aria-label="Email address" placeholder="teacher@school.edu" style="padding:10px;" />
+      <input id="auth-email" type="email" class="input" aria-label="Email address" placeholder="you@organization.com" style="padding:10px;" />
       <input id="auth-pass" type="password" class="input" aria-label="Password" placeholder="Password (min 6 chars)" style="padding:10px;" />
       <div id="auth-msg" class="hidden" aria-live="polite"></div>
       <div class="row">
@@ -931,7 +951,7 @@
     const THEMES = [
       { id: 'light', name: 'Clean Light', swatch: '#0d9488', confetti: ['#0d9488','#4f46e5','#f59e0b','#e11d48'] },
       { id: 'dark', name: 'Projector Dark', swatch: '#14b8a6', confetti: ['#14b8a6','#38bdf8','#fbbf24','#fb7185'] },
-      { id: 'sunny', name: 'Sunny Classroom', swatch: '#ea580c', confetti: ['#ea580c','#f59e0b','#eab308','#e11d48'] },
+      { id: 'sunny', name: 'Warm Amber', swatch: '#ea580c', confetti: ['#ea580c','#f59e0b','#eab308','#e11d48'] },
       { id: 'space', name: 'Space Explorer', swatch: '#8b5cf6', confetti: ['#8b5cf6','#38bdf8','#f472b6','#fbbf24'] },
       { id: 'jungle', name: 'Jungle Adventure', swatch: '#059669', confetti: ['#059669','#84cc16','#f59e0b','#14b8a6'] },
       { id: 'ocean', name: 'Ocean Splash', swatch: '#0284c7', confetti: ['#0284c7','#06b6d4','#38bdf8','#f59e0b'] },
@@ -955,7 +975,7 @@
       turn: {
         label: 'Turn Chime (Between Turns)',
         opts: {
-          bell:      { label: 'Classroom Bell', notes: [[523,0,.35,'triangle',.35],[784,.2,.5,'triangle',.38]] },
+          bell:      { label: 'Warm Bell',      notes: [[523,0,.35,'triangle',.35],[784,.2,.5,'triangle',.38]] },
           desk:      { label: 'Desk Ding',      notes: [[1568,0,.6,'sine',.32],[3136,0,.35,'sine',.14]] },
           warm:      { label: 'Warm Chime',     notes: [[440,0,.35,'sine',.32],[554,.12,.45,'sine',.32],[659,.24,.55,'sine',.3]] },
           xylo:      { label: 'Xylophone Ding', notes: [[1046,0,.22,'sine',.3],[1318,.08,.25,'sine',.28]] },
@@ -989,7 +1009,7 @@
         },
       },
       winner: {
-        label: 'Student Winner (Spotlight Lands)',
+        label: 'Spotlight Winner (Picker Lands)',
         opts: {
           fanfare:   { label: 'Winner Fanfare',  notes: [[523,0,.15,'triangle',.34],[659,.09,.15,'triangle',.34],[784,.18,.15,'triangle',.34],[1046,.27,.55,'triangle',.38]] },
           tada:      { label: 'Ta-Da Brass',     notes: [[523,0,.14,'sawtooth',.14],[659,0,.14,'sawtooth',.12],[784,.17,.55,'sawtooth',.15],[1046,.17,.55,'sawtooth',.15]] },
@@ -1651,8 +1671,8 @@
 
     function seedClasses() {
       S.classes = [
-        { id: 'p1', name: 'Period 1 - Sample Class', students: SAMPLE_P1.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4 },
-        { id: 'p2', name: 'Period 2 - Honors',       students: SAMPLE_P2.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4 },
+        { id: 'p1', name: 'Session 1 - Sample Group', students: SAMPLE_P1.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4 },
+        { id: 'p2', name: 'Session 2 - Team B',       students: SAMPLE_P2.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4 },
       ];
       S.classId = 'p1';
     }
@@ -1729,7 +1749,7 @@
               : [];
             return {
               id: typeof c.id === 'string' && c.id.trim() ? c.id.trim().slice(0, 64) : `c_${i}`,
-              name: String(c.name || '').trim() || `Period ${i + 1}`,
+              name: String(c.name || '').trim() || `Roster ${i + 1}`,
               students,
               roles: rawRoles.length ? rawRoles : defRoles(),
               keepApart,
@@ -1897,9 +1917,9 @@
         outBtn.classList.remove('hidden');
       } else {
         lbl.textContent = 'Sign In';
-        status.innerHTML = '<strong>Not Signed In</strong><br/>Classes saved in this browser. Sign in to sync.';
+        status.innerHTML = '<strong>Not Signed In</strong><br/>Rosters saved in this browser. Sign in to sync.';
         if (warnBar) {
-          warnBar.innerHTML = '<strong>Cloud Sync Ready</strong> — sign in or create an account to sync classes across devices. Everything also stays saved locally.';
+          warnBar.innerHTML = '<strong>Cloud Sync Ready</strong> — sign in or create an account to sync rosters across devices. Everything also stays saved locally.';
         }
         openBtn.classList.remove('hidden');
         syncBtn.classList.add('hidden');
@@ -1996,8 +2016,8 @@
         if (!data || !data.state) {
           if (syncMeta.ownerUserId && syncMeta.ownerUserId !== currentUser.id) {
             const uploadLocal = await askConfirm({
-              title: 'Upload Local Classes?',
-              message: 'This browser has classes saved from a different account.\n\nUpload them to this account, or keep your cloud account empty for now?',
+              title: 'Upload Local Rosters?',
+              message: 'This browser has rosters saved from a different account.\n\nUpload them to this account, or keep your cloud account empty for now?',
               okLabel: 'Upload Local',
               cancelLabel: 'Keep Cloud Empty',
             });
@@ -2021,7 +2041,7 @@
         if (sameOwnerUnsynced && cloudDiffers) {
           const useCloud = await askConfirm({
             title: 'Sync Conflict',
-            message: 'You have unsynced local changes on this device, and different classes exist in the cloud.\n\nLoad your cloud data (replaces local changes), or keep this device\'s changes and overwrite the cloud?',
+            message: 'You have unsynced local changes on this device, and different rosters exist in the cloud.\n\nLoad your cloud data (replaces local changes), or keep this device\'s changes and overwrite the cloud?',
             okLabel: 'Load Cloud Data',
             cancelLabel: 'Keep Local & Overwrite',
           });
@@ -2031,7 +2051,7 @@
           }
         }
         applyCloudPayload(clean, data.updated_at);
-        if (showToast) toast('Loaded classes from cloud');
+        if (showToast) toast('Loaded rosters from cloud');
       } catch (err) {
         cloudStateMsg = formatCloudError(err);
         updateAccountUI();
@@ -2075,7 +2095,7 @@
         const cloudIsNewer = Number.isFinite(cloudMs) && (!Number.isFinite(lastMs) || cloudMs > lastMs);
         if (cloudIsNewer && !syncMeta.hasUnsyncedLocal) {
           applyCloudPayload(clean, data.updated_at);
-          toast('Loaded newer classes from cloud');
+          toast('Loaded newer rosters from cloud');
           return;
         }
         if (syncMeta.hasUnsyncedLocal && !cloudIsNewer && Number.isFinite(lastMs)) {
@@ -2093,7 +2113,7 @@
         });
         if (useCloud) {
           applyCloudPayload(clean, data.updated_at);
-          toast('Loaded classes from cloud');
+          toast('Loaded rosters from cloud');
         } else {
           await pushCloudState(false);
         }
@@ -2130,7 +2150,7 @@
           return;
         }
         applyCloudPayload(clean, data.updated_at);
-        toast('Updated classes from cloud');
+        toast('Updated rosters from cloud');
       } catch (_) {}
     }
 
@@ -2565,7 +2585,7 @@
     function makeGroups() {
       const cls = getCls();
       const pres = cls.students.filter((s) => s.present).map((s) => s.name);
-      if (pres.length < 2) { toast('Need at least 2 present students'); return; }
+      if (pres.length < 2) { toast('Need at least 2 present participants'); return; }
       const sizes = balancedSizes(pres.length, cls.groupSize || 4);
       const map = new Map(pres.map((s) => [s, new Set()]));
       cls.keepApart.forEach(([a, b]) => { if (map.has(a) && map.has(b)) { map.get(a).add(b); map.get(b).add(a); } });
@@ -2599,12 +2619,12 @@
     function renderGrid() {
       const grid = $('g-grid');
       const cls = getCls();
-      $('print-title').textContent = cls && S.groups.length ? `${cls.name} — Cooperative Groups (${S.groups.length})` : '';
+      $('print-title').textContent = cls && S.groups.length ? `${cls.name} — Groups (${S.groups.length})` : '';
       if (!S.groups.length) {
         grid.classList.add('is-empty');
         grid.style.removeProperty('--gcols');
         grid.removeAttribute('data-rows');
-        grid.innerHTML = `<div class="card empty-box">Click <strong>Make Groups</strong> above to randomly assign present students into cooperative groups.</div>`;
+        grid.innerHTML = `<div class="card empty-box">Click <strong>Make Groups</strong> above to randomly assign present participants into balanced groups.</div>`;
         return;
       }
       grid.classList.remove('is-empty');
@@ -2620,7 +2640,7 @@
           : [];
         return `
         <div class="card g-card ${S.hiGroup === g.id ? 'highlight' : ''}">
-          <div class="g-head"><h3 class="g-title">Group ${g.id}</h3><span class="pill">${g.members.length} students</span></div>
+          <div class="g-head"><h3 class="g-title">Group ${g.id}</h3><span class="pill">${g.members.length} ${g.members.length === 1 ? 'member' : 'members'}</span></div>
           <ul class="m-list">
             ${g.members.map((m, idx) => {
               const role = rolePool.length ? rolePool[(idx + S.roleOff) % rolePool.length] : '';
@@ -2638,13 +2658,13 @@
       getCtx();
       const cls = getCls();
       const pres = cls.students.filter((s) => s.present).map((s) => s.name);
-      if (!pres.length) { toast('No present students'); return; }
+      if (!pres.length) { toast('No present participants'); return; }
       let pool = S.noRepeats ? S.stuPool.filter((n) => pres.includes(n)) : pres;
       if (!pool.length) pool = [...pres];
       const win = pool[Math.floor(Math.random() * pool.length)];
       if (S.noRepeats) S.stuPool = pool.filter((n) => n !== win);
       updateNoRep();
-      runSpotlight('student', pres, win, `Class: ${cls.name}`);
+      runSpotlight('student', pres, win, `Roster: ${cls.name}`);
     }
 
     function pickGroup() {
@@ -2666,7 +2686,7 @@
       if (S.spotBusy) return;
       if (spotIv) { clearInterval(spotIv); spotIv = null; }
       S.spotBusy = true; S.lastSpot = mode;
-      $('spot-badge').textContent = mode === 'student' ? 'Picking a Student...' : 'Picking a Group...';
+      $('spot-badge').textContent = mode === 'student' ? 'Picking a Participant...' : 'Picking a Group...';
       $('spot-star').classList.add('hidden'); $('spot-sub').textContent = ''; $('spot-acts').classList.add('hidden');
       openM('m-spot');
       const finish = () => {
@@ -2676,7 +2696,7 @@
         $('spot-acts').classList.remove('hidden');
         $('btn-spot-again').textContent = mode === 'student' ? 'Pick Another' : 'Pick Another Group';
         if (mode === 'student') {
-          $('spot-badge').textContent = 'Spotlight Student!';
+          $('spot-badge').textContent = 'Spotlight Pick!';
           $('spot-star').classList.remove('hidden');
           playEvent('winner'); launchConfetti();
         } else {
@@ -2697,12 +2717,12 @@
     // ==================== CLASS MODAL ====================
     function openClassM(mode) {
       const cls = getCls();
-      if (mode === 'delete' && S.classes.length <= 1) { toast('Must keep at least one class'); return; }
+      if (mode === 'delete' && S.classes.length <= 1) { toast('Must keep at least one roster'); return; }
       S.mcMode = mode;
       const inp = $('mc-in'), desc = $('mc-desc');
-      if (mode === 'new') { $('mc-title').textContent = 'New Class Period'; desc.classList.add('hidden'); inp.classList.remove('hidden'); inp.value = ''; $('btn-mc-ok').textContent = 'Create'; }
-      else if (mode === 'rename') { $('mc-title').textContent = 'Rename Class Period'; desc.classList.add('hidden'); inp.classList.remove('hidden'); inp.value = cls.name; $('btn-mc-ok').textContent = 'Save'; }
-      else { $('mc-title').textContent = 'Delete Class Period?'; desc.textContent = `Delete "${cls.name}" and its roster?`; desc.classList.remove('hidden'); inp.classList.add('hidden'); $('btn-mc-ok').textContent = 'Delete'; }
+      if (mode === 'new') { $('mc-title').textContent = 'New Roster'; desc.classList.add('hidden'); inp.classList.remove('hidden'); inp.value = ''; $('btn-mc-ok').textContent = 'Create'; }
+      else if (mode === 'rename') { $('mc-title').textContent = 'Rename Roster'; desc.classList.add('hidden'); inp.classList.remove('hidden'); inp.value = cls.name; $('btn-mc-ok').textContent = 'Save'; }
+      else { $('mc-title').textContent = 'Delete Roster?'; desc.textContent = `Delete "${cls.name}" and its participant list?`; desc.classList.remove('hidden'); inp.classList.add('hidden'); $('btn-mc-ok').textContent = 'Delete'; }
       openM('m-class');
       if (mode !== 'delete') setTimeout(() => inp.focus(), 30);
     }
@@ -2711,12 +2731,12 @@
       const m = S.mcMode, v = $('mc-in').value.trim();
       if (!m) return;
       if (m === 'new') {
-        if (!v) { toast('Please enter a class name'); $('mc-in').focus(); return; }
+        if (!v) { toast('Please enter a roster name'); $('mc-in').focus(); return; }
         const id = 'c_' + Date.now();
         S.classes.push({ id, name: v, students: [], roles: defRoles(), keepApart: [], groupSize: 4 });
         S.classId = id;
       } else if (m === 'rename') {
-        if (!v) { toast('Please enter a class name'); $('mc-in').focus(); return; }
+        if (!v) { toast('Please enter a roster name'); $('mc-in').focus(); return; }
         getCls().name = v;
       } else if (m === 'delete') {
         S.classes = S.classes.filter((c) => c.id !== S.classId);
@@ -2771,7 +2791,7 @@
           renderTimer();
           renderGroupsTab();
           renderTplUI();
-          toast(`Imported ${clean.classes.length} class${clean.classes.length === 1 ? '' : 'es'}`);
+          toast(`Imported ${clean.classes.length} roster${clean.classes.length === 1 ? '' : 's'}`);
         } catch (_) {
           toast('Could not read backup JSON');
         }
@@ -3061,12 +3081,12 @@
         const dropped = prevKaLen - cls.keepApart.length;
         resetGroupState(true);
         saveStore(); $('ros-wrap').classList.add('hidden'); renderGroupsTab();
-        if (dropped > 0) toast(`Saved ${names.length} students (${dropped} keep-apart rule${dropped === 1 ? '' : 's'} dropped)`);
-        else toast(`Saved ${names.length} students`);
+        if (dropped > 0) toast(`Saved ${names.length} participants (${dropped} keep-apart rule${dropped === 1 ? '' : 's'} dropped)`);
+        else toast(`Saved ${names.length} participants`);
       });
       $('btn-role-add').addEventListener('click', () => {
         const cls = getCls();
-        if (cls.roles.length >= 12) { toast('Maximum 12 roles per class'); return; }
+        if (cls.roles.length >= 12) { toast('Maximum 12 roles per roster'); return; }
         cls.roles.push({ name: `Role ${cls.roles.length + 1}`, enabled: true });
         saveStore(); renderGroupsTab();
       });
@@ -3077,7 +3097,7 @@
       });
       $('btn-ka-add').addEventListener('click', () => {
         const cls = getCls(), a = $('ka-a').value, b = $('ka-b').value;
-        if (!a || !b || a === b) { toast('Pick two different students'); return; }
+        if (!a || !b || a === b) { toast('Pick two different participants'); return; }
         if (cls.keepApart.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) { toast('Rule already exists'); return; }
         cls.keepApart.push([a, b]); saveStore(); renderGroupsTab();
       });
@@ -3149,7 +3169,7 @@
           if (error) { setAuthMsg(error.message); return; }
           setAuthMsg('Signed in!', true);
           closeM('m-auth');
-          toast('Signed in — syncing classes');
+          toast('Signed in — syncing rosters');
         } catch (err) {
           setAuthMsg(err && err.message ? err.message : 'Sign-in failed.');
         } finally {
@@ -3169,7 +3189,7 @@
           if (data && data.session) {
             setAuthMsg('Account created!', true);
             closeM('m-auth');
-            toast('Account created — syncing classes');
+            toast('Account created — syncing rosters');
           } else {
             setAuthMsg('Account created! Check your email to confirm before signing in.', true);
           }
@@ -3212,7 +3232,7 @@
           googleRawNonce = '';
           setAuthMsg('Signed in!', true);
           closeM('m-auth');
-          toast('Signed in with Google — syncing classes');
+          toast('Signed in with Google — syncing rosters');
         } catch (err) {
           setAuthMsg(err && err.message ? err.message : 'Google sign-in failed.');
           googleCredentialBusy = false;
