@@ -2031,11 +2031,23 @@
     function fetchBuiltinClipBytes() {
       if (builtinClipBytesPromise) return builtinClipBytesPromise;
       if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        lastAudioDiag = 'clip requires https';
         return Promise.resolve(null);
       }
       builtinClipBytesPromise = fetch(BUILTIN_CLIP_URL)
-        .then((res) => (res && res.ok ? res.arrayBuffer() : null))
-        .catch(() => null);
+        .then((res) => {
+          if (!res || !res.ok) {
+            lastAudioDiag = `clip http ${res ? res.status : 'err'}`;
+            builtinClipBytesPromise = null;
+            return null;
+          }
+          return res.arrayBuffer();
+        })
+        .catch(() => {
+          lastAudioDiag = 'clip fetch failed';
+          builtinClipBytesPromise = null;
+          return null;
+        });
       return builtinClipBytesPromise;
     }
 
@@ -2052,9 +2064,20 @@
                 builtinClipBuffer = decoded;
                 builtinClipCtx = ctx;
                 resolve(decoded);
-              }, () => resolve(null));
-              if (ret && typeof ret.catch === 'function') ret.catch(() => resolve(null));
-            } catch (_) { resolve(null); }
+              }, (err) => {
+                lastAudioDiag = `clip decode ${err && err.name ? err.name : 'failed'}`;
+                resolve(null);
+              });
+              if (ret && typeof ret.catch === 'function') {
+                ret.catch((err) => {
+                  lastAudioDiag = `clip decode ${err && err.name ? err.name : 'failed'}`;
+                  resolve(null);
+                });
+              }
+            } catch (err) {
+              lastAudioDiag = `clip decode ${err && err.name ? err.name : 'error'}`;
+              resolve(null);
+            }
           });
         })
         .catch(() => null);
@@ -4035,6 +4058,13 @@
           $('btn-sound').setAttribute('aria-pressed', 'true');
           saveStore();
         }
+        const st = $('snd-status'); st.classList.remove('hidden');
+        const vol = Number(S.sounds.volume ?? 80);
+        if (vol <= 0) {
+          st.textContent = 'Volume is 0% — raise Master Volume in Sound Studio';
+          st.className = 'badge-warn';
+          return;
+        }
         lastAudioDiag = '';
         unlockAudio(true);
         let ctx = getCtx();
@@ -4044,15 +4074,19 @@
           ok = await resumeCtxWithTimeout(ctx, 450);
         }
         playEvent('turn', true);
-        if (S.voiceOn) setTimeout(() => playAnnouncement('timesUp', "Time's up!", true), 380);
-        const st = $('snd-status'); st.classList.remove('hidden');
+        if (S.voiceOn) {
+          setTimeout(() => playAnnouncement('timesUp', "Time's up!", true), 380);
+        }
         const vObj = pickBestVoice();
-        const vTxt = S.sounds.voiceName === BUILTIN_CLIP_SENTINEL
-          ? ' · Custom Audio'
-          : (vObj ? ` · ${shortVoiceLabel(vObj)}` : '');
+        const vTxt = !S.voiceOn
+          ? ' · Voice unchecked'
+          : (S.sounds.voiceName === BUILTIN_CLIP_SENTINEL
+            ? ' · Custom Audio'
+            : (vObj ? ` · ${shortVoiceLabel(vObj)}` : ' · Default voice'));
         if (ctx && ctx.state === 'running') {
-          st.textContent = `✓ Audio Ready${vTxt}`;
-          st.className = 'badge-ok';
+          const diagTxt = lastAudioDiag ? ` (${lastAudioDiag})` : '';
+          st.textContent = `✓ Audio Ready (${vol}%)${vTxt}${diagTxt}`;
+          st.className = lastAudioDiag ? 'badge-warn' : 'badge-ok';
         } else {
           const reason = lastAudioDiag ? ` (${lastAudioDiag})` : '';
           st.textContent = `Audio ${ctx ? ctx.state : 'unavailable'}${reason} — check mute switch`;
