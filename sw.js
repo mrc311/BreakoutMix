@@ -1,8 +1,9 @@
-const CACHE_NAME = 'breakoutmix-pwa-v8';
+const CACHE_NAME = 'breakoutmix-pwa-v9';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './audio/times-up-custom.m4a',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

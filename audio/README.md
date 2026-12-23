@@ -2,7 +2,10 @@
 
 Drop your own short audio clip(s) into this folder and push to GitHub to use them automatically across every device (Mac, iPhone, and Smartboard).
 
-## Supported Filenames
+## Built-In Option
+- **`times-up-custom.m4a`** — Included directly in **Sound Studio → Voice** as **🎙️ Time's Up, Next Turn (Custom Audio)** and precached by the service worker for offline playback.
+
+## Supported Filenames for Overrides
 - **`times-up.mp3`** *(required for repo-wide clips)* — Played when a round finishes, for Test Sound, and as the fallback for the other two events if they aren't provided.
 - **`next-turn.mp3`** *(optional)* — Played between participant turns.
 - **`new-round.mp3`** *(optional)* — Played when Auto-loop starts a new round.

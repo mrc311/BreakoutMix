@@ -2011,6 +2011,9 @@
     const CUSTOM_VOICE_KEY = 'coop_classroom_voice_clip_v1';
     const MAX_VOICE_CLIP_BYTES = 1500000;
     const STUDIO_CLIP_SENTINEL = '__studio_clip__';
+    const BUILTIN_CLIP_SENTINEL = '__builtin_custom_clip__';
+    const BUILTIN_CLIP_URL = './audio/times-up-custom.m4a';
+    const BUILTIN_CLIP_LABEL = "Time's Up, Next Turn (Custom Audio)";
     const VOICE_CLIP_URLS = {
       timesUp: ['./audio/times-up.mp3'],
       nextTurn: ['./audio/next-turn.mp3', './audio/times-up.mp3'],
@@ -2020,6 +2023,94 @@
     let repoClipAvailable = false;
     let studioVoiceAudio = null;
     let studioVoicePrimed = false;
+    let builtinClipBytesPromise = null;
+    let builtinClipBuffer = null;
+    let builtinClipCtx = null;
+    let builtinClipSource = null;
+
+    function fetchBuiltinClipBytes() {
+      if (builtinClipBytesPromise) return builtinClipBytesPromise;
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+        return Promise.resolve(null);
+      }
+      builtinClipBytesPromise = fetch(BUILTIN_CLIP_URL)
+        .then((res) => (res && res.ok ? res.arrayBuffer() : null))
+        .catch(() => null);
+      return builtinClipBytesPromise;
+    }
+
+    function ensureBuiltinClipBuffer(ctx) {
+      if (!ctx || typeof ctx.decodeAudioData !== 'function') return Promise.resolve(null);
+      if (builtinClipBuffer && builtinClipCtx === ctx) return Promise.resolve(builtinClipBuffer);
+      return fetchBuiltinClipBytes()
+        .then((bytes) => {
+          if (!bytes) return null;
+          return new Promise((resolve) => {
+            try {
+              const copy = bytes.slice(0);
+              const ret = ctx.decodeAudioData(copy, (decoded) => {
+                builtinClipBuffer = decoded;
+                builtinClipCtx = ctx;
+                resolve(decoded);
+              }, () => resolve(null));
+              if (ret && typeof ret.catch === 'function') ret.catch(() => resolve(null));
+            } catch (_) { resolve(null); }
+          });
+        })
+        .catch(() => null);
+    }
+
+    function stopBuiltinClipSource() {
+      if (!builtinClipSource) return;
+      try { builtinClipSource.stop(); } catch (_) {}
+      try { builtinClipSource.disconnect(); } catch (_) {}
+      builtinClipSource = null;
+    }
+
+    function playBuiltinCustomClip(volScale, onFail) {
+      stopBuiltinClipSource();
+      const ctx = getCtx();
+      const playHtmlFallback = () => tryPlayClipCandidates([BUILTIN_CLIP_URL], volScale, onFail);
+      if (!ctx || typeof ctx.decodeAudioData !== 'function') {
+        playHtmlFallback();
+        return;
+      }
+      const startBuffer = (buffer) => {
+        if (!buffer) { playHtmlFallback(); return; }
+        try {
+          const src = ctx.createBufferSource();
+          const gain = ctx.createGain();
+          src.buffer = buffer;
+          gain.gain.value = Math.max(0.05, Math.min(1, volScale));
+          src.connect(gain);
+          gain.connect(ctx.destination);
+          src.onended = () => {
+            if (builtinClipSource === src) builtinClipSource = null;
+            try { src.disconnect(); gain.disconnect(); } catch (_) {}
+          };
+          builtinClipSource = src;
+          src.start(0);
+        } catch (_) {
+          builtinClipSource = null;
+          playHtmlFallback();
+        }
+      };
+      const launch = () => {
+        if (builtinClipBuffer && builtinClipCtx === ctx) {
+          startBuffer(builtinClipBuffer);
+          return;
+        }
+        ensureBuiltinClipBuffer(ctx).then((decoded) => startBuffer(decoded));
+      };
+      if (ctx.state === 'running') {
+        launch();
+      } else {
+        resumeCtxWithTimeout(ctx, 350).then((ok) => {
+          if (ok && actx === ctx && ctx.state === 'running') launch();
+          else playHtmlFallback();
+        });
+      }
+    }
 
     function loadCustomVoiceClip() {
       try {
@@ -2051,7 +2142,11 @@
     }
 
     function primeStudioVoiceAudio() {
-      if (studioVoicePrimed || (!customVoiceClip && !repoClipAvailable)) return;
+      if (S.sounds.voiceName === BUILTIN_CLIP_SENTINEL) {
+        const ctx = getCtx();
+        if (ctx) ensureBuiltinClipBuffer(ctx);
+      }
+      if (studioVoicePrimed || (!customVoiceClip && !repoClipAvailable && S.sounds.voiceName !== BUILTIN_CLIP_SENTINEL)) return;
       studioVoicePrimed = true;
       try {
         if (!silentWavUri) silentWavUri = makeWavDataUri(0, 0.05);
@@ -2087,6 +2182,7 @@
     probeRepoVoiceClip();
 
     function stopStudioVoiceClip() {
+      stopBuiltinClipSource();
       if (!studioVoiceAudio) return;
       try { studioVoiceAudio.pause(); safeRewind(studioVoiceAudio); } catch (_) {}
     }
@@ -2128,6 +2224,10 @@
       const volScale = Math.max(0, Math.min(1, (S.sounds.volume ?? 80) / 100));
       if (volScale <= 0) return;
       const selected = S.sounds.voiceName || '';
+      if (selected === BUILTIN_CLIP_SENTINEL) {
+        playBuiltinCustomClip(volScale, () => speak(fallbackText, force));
+        return;
+      }
       const wantsClip = selected === STUDIO_CLIP_SENTINEL || (!selected && (Boolean(customVoiceClip) || repoClipAvailable));
       if (wantsClip) {
         const candidates = [];
@@ -2203,7 +2303,7 @@
     function pickBestVoice() {
       const voices = refreshVoiceCache();
       const wanted = S.sounds.voiceName || '';
-      if (wanted && wanted !== STUDIO_CLIP_SENTINEL) {
+      if (wanted && wanted !== STUDIO_CLIP_SENTINEL && wanted !== BUILTIN_CLIP_SENTINEL) {
         const chosen = voices.find((v) => v.voiceURI === wanted || v.name === wanted);
         if (chosen) {
           sessionVoice = { uri: chosen.voiceURI || '', name: chosen.name, score: scoreVoice(chosen), ref: chosen };
@@ -2249,12 +2349,13 @@
       else if (repoClipAvailable) autoLabel = 'Auto: Studio Clip (times-up.mp3)';
       else if (autoVoice) autoLabel = `Auto Best (${shortVoiceLabel(autoVoice)})`;
       const saved = S.sounds.voiceName || '';
-      const hasSaved = !saved || saved === STUDIO_CLIP_SENTINEL || voices.some((v) => v.name === saved || v.voiceURI === saved);
+      const hasSaved = !saved || saved === STUDIO_CLIP_SENTINEL || saved === BUILTIN_CLIP_SENTINEL || voices.some((v) => v.name === saved || v.voiceURI === saved);
       const clipLabel = customVoiceClip
         ? `🎬 Custom Clip (${customVoiceClip.name})`
         : (repoClipAvailable ? '🎬 Studio Clip (times-up.mp3)' : '🎬 Studio Clip (upload or add ./audio/times-up.mp3)');
       sel.innerHTML =
         `<option value="" ${!saved ? 'selected' : ''}>${esc(autoLabel)}</option>` +
+        `<option value="${BUILTIN_CLIP_SENTINEL}" ${saved === BUILTIN_CLIP_SENTINEL ? 'selected' : ''}>🎙️ ${esc(BUILTIN_CLIP_LABEL)}</option>` +
         `<option value="${STUDIO_CLIP_SENTINEL}" ${saved === STUDIO_CLIP_SENTINEL ? 'selected' : ''}>${esc(clipLabel)}</option>` +
         voices.map((v) => {
           const shortLbl = shortVoiceLabel(v);
@@ -3946,7 +4047,9 @@
         if (S.voiceOn) setTimeout(() => playAnnouncement('timesUp', "Time's up!", true), 380);
         const st = $('snd-status'); st.classList.remove('hidden');
         const vObj = pickBestVoice();
-        const vTxt = vObj ? ` · ${shortVoiceLabel(vObj)}` : '';
+        const vTxt = S.sounds.voiceName === BUILTIN_CLIP_SENTINEL
+          ? ' · Custom Audio'
+          : (vObj ? ` · ${shortVoiceLabel(vObj)}` : '');
         if (ctx && ctx.state === 'running') {
           st.textContent = `✓ Audio Ready${vTxt}`;
           st.className = 'badge-ok';
