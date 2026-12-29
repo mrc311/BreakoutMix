@@ -775,6 +775,53 @@
     .t-set-checks { gap: 16px; }
     .btn-make { padding: 10px 18px; font-size: 15px; }
     .print-only { display: none; }
+    .print-tents-only { display: none; }
+
+    /* Prompt Banner, Agenda Strip & Scoreboard Controls */
+    .prompt-bar {
+      width: 100%; max-width: 820px; padding: 10px 14px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--accent);
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .prompt-bar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .prompt-text { font-size: clamp(16px, 2.2vw, 22px); font-weight: 800; line-height: 1.25; }
+    .agenda-bar {
+      width: 100%; max-width: 820px; padding: 8px 12px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .agenda-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+    .ag-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--subtle); font-size: 12px; font-weight: 800; opacity: .78;
+    }
+    .ag-pill.active { background: var(--accent); color: var(--accent-fg); border-color: transparent; opacity: 1; }
+    .ag-pill.done { opacity: .5; text-decoration: line-through; }
+    .ag-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) 74px auto auto;
+      gap: 6px; align-items: center;
+    }
+    .score-ctrl {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--subtle); border: 1px solid var(--border); border-radius: 999px;
+      padding: 2px; flex-shrink: 0;
+    }
+    .score-btn {
+      width: 24px; height: 24px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 14px; line-height: 1;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+    }
+    .score-btn:hover { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+    .score-val { min-width: 24px; text-align: center; font-weight: 900; font-size: 13px; font-variant-numeric: tabular-nums; padding: 0 3px; }
+    .leader-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--warn-bg); color: var(--warn); font-size: 12px; font-weight: 800;
+      white-space: nowrap;
+    }
 
     .setup-grid { display: flex; flex-direction: column; gap: 12px; }
     .setup-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -836,7 +883,11 @@
       }
       .t-tip { font-size: clamp(12px, 1.45dvh, 16px); }
 
-      .active-tpl, .banners, .quick-tpls, .timer-side .collapsible { max-width: none; }
+      .active-tpl, .prompt-bar, .agenda-bar, .banners, .quick-tpls, .timer-side .collapsible { max-width: none; }
+      .prompt-bar { padding: clamp(8px, 1.2dvh, 14px) clamp(14px, 1.5vw, 22px); }
+      .prompt-text { font-size: clamp(17px, min(2.6dvh, 1.9vw), 30px); }
+      .agenda-bar { padding: clamp(6px, 0.9dvh, 10px) clamp(12px, 1.3vw, 18px); }
+      .ag-pill { padding: clamp(4px, 0.6dvh, 7px) clamp(9px, 0.8vw, 13px); font-size: clamp(11.5px, 1.25dvh, 14px); }
       .active-tpl { padding: clamp(9px, 1.2dvh, 15px) clamp(14px, 1.4vw, 22px); font-size: clamp(14px, 1.5dvh, 18px); }
       .banners { grid-template-columns: 1fr; gap: clamp(10px, 1.5dvh, 20px); }
       .banner { padding: clamp(14px, 2.5dvh, 34px) clamp(18px, 2.2vw, 36px); }
@@ -969,6 +1020,10 @@
       main[data-view="split"] .timer-stage,
       main[data-view="split"] .timer-side { display: contents; }
       main[data-view="split"] #active-tpl { order: 1; padding: 7px 11px; font-size: 12.5px; }
+      main[data-view="split"] #prompt-bar { order: 1; padding: 7px 10px; border-radius: 12px; gap: 4px; }
+      main[data-view="split"] #prompt-bar .prompt-text { font-size: clamp(13px, 1.65dvh, 17px); }
+      main[data-view="split"] #agenda-bar { order: 6; padding: 6px 8px; border-radius: 12px; }
+      main[data-view="split"] .ag-pill { padding: 3px 7px; font-size: 10.5px; }
       main[data-view="split"] .banners { order: 2; gap: 7px; }
       main[data-view="split"] .banner { padding: clamp(8px, 1.1dvh, 13px) 12px; border-radius: 14px; }
       main[data-view="split"] .banner-now { gap: 8px; }
@@ -1077,9 +1132,13 @@
       main[data-view="split"] .timer-stage,
       main[data-view="split"] .timer-side { display: contents; }
       main[data-view="split"] #active-tpl,
+      main[data-view="split"] #agenda-bar,
       main[data-view="split"] #quick-tpls,
       main[data-view="split"] .t-tip,
       main[data-view="split"] .timer-side .collapsible { display: none; }
+      main[data-view="split"] #prompt-bar { order: 0; padding: 5px 8px; border-radius: 9px; gap: 2px; border-left-width: 3px; }
+      main[data-view="split"] #prompt-bar .prompt-text { font-size: 11px; line-height: 1.2; }
+      main[data-view="split"] #prompt-bar .prompt-bar-head .btn { padding: 2px 5px; font-size: 10px; min-height: 22px; }
       main[data-view="split"] .banners { order: 1; grid-template-columns: 1fr; gap: 3px; }
       main[data-view="split"] .banner { padding: 5px 8px; border-radius: 9px; }
       main[data-view="split"] .banner-now { gap: 5px; }
@@ -1139,7 +1198,7 @@
     @media print {
       @page { margin: 0.5in; }
       html, body { height: auto !important; overflow: visible !important; background: #fff !important; background-image: none !important; border: none !important; box-shadow: none !important; color: #000 !important; display: block !important; }
-      header, #panel-timer, .bar, .action-bar, .collapsible, #ka-warn, .popover, .backdrop, .confetti, .toast, .update-bar, #btn-print { display: none !important; }
+      header, #panel-timer, .bar, .action-bar, .collapsible, #ka-warn, .popover, .backdrop, .confetti, .toast, .update-bar, #btn-print, #btn-print-tents, .score-btn { display: none !important; }
       main { max-width: none; padding: 0; height: auto !important; overflow: visible !important; display: block !important; }
       #panel-groups { display: block !important; height: auto !important; }
       .print-only { display: block !important; margin: 0 0 14px; font-size: 20px; font-weight: 900; color: #000; border-bottom: 2px solid #000; padding-bottom: 6px; }
@@ -1151,8 +1210,38 @@
       .m-row.active-turn { transform: none !important; box-shadow: none !important; }
       .m-row.active-turn .m-name::before { content: none !important; }
       .m-row.active-turn .r-tag { background: #fff !important; color: #000 !important; border-color: #64748b !important; }
-      .pill, .r-tag { background: #fff !important; color: #000 !important; border: 1px solid #64748b !important; }
+      .pill, .r-tag, .score-ctrl { background: #fff !important; color: #000 !important; border: 1px solid #64748b !important; }
       .ab { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      /* Table Tents print mode (foldable half-sheet signs, 1 per page) */
+      body.print-tents #print-title,
+      body.print-tents #g-grid { display: none !important; }
+      body.print-tents #print-tents { display: block !important; }
+      .tent-sheet {
+        height: 9.8in;
+        display: flex; flex-direction: column; justify-content: space-between;
+        page-break-after: always; break-after: page;
+        page-break-inside: avoid; break-inside: avoid;
+      }
+      .tent-sheet:last-child { page-break-after: auto; break-after: auto; }
+      .tent-face {
+        flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+        border: 2.5px solid #181818; border-radius: 16px; padding: 28px 34px; background: #fff; color: #000;
+      }
+      .tent-face.tent-top { transform: rotate(180deg); }
+      .tent-fold {
+        text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+        color: #64748b; border-top: 1.5px dashed #94a3b8; margin: 12px 0; padding-top: 4px;
+      }
+      .tent-kicker { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: #475569; }
+      .tent-title { font-size: 46px; font-weight: 900; line-height: 1.05; margin: 0; border-bottom: 3px solid #181818; padding-bottom: 10px; }
+      .tent-members { display: flex; flex-direction: column; gap: 8px; list-style: none; padding: 0; margin: 0; }
+      .tent-members li {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        font-size: 22px; font-weight: 800; padding: 8px 14px;
+        background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px;
+      }
+      .tent-mem-left { display: inline-flex; align-items: center; gap: 10px; }
     }
   </style>
 </head>
@@ -1216,6 +1305,19 @@
       </div>
 
       <div class="timer-side">
+        <div id="prompt-bar" class="prompt-bar hidden" aria-live="polite">
+          <div class="prompt-bar-head">
+            <span id="prompt-badge" class="label-xs">Prompt 1 of 1</span>
+            <div class="row" style="gap:4px;">
+              <button id="btn-prompt-prev" type="button" class="btn" style="padding:3px 8px;font-size:12px;" aria-label="Previous prompt">◀</button>
+              <button id="btn-prompt-next" type="button" class="btn" style="padding:3px 8px;font-size:12px;" aria-label="Next prompt">▶</button>
+              <button id="btn-prompt-edit" type="button" class="btn" style="padding:3px 8px;font-size:12px;">Edit</button>
+              <button id="btn-prompt-hide" type="button" class="btn" style="padding:3px 8px;font-size:12px;" aria-label="Hide prompt banner">&times;</button>
+            </div>
+          </div>
+          <div id="prompt-text" class="prompt-text"></div>
+        </div>
+
         <div id="active-tpl" class="active-tpl hidden">
           <div style="font-weight:800;font-size:14px;">
             <span>📋 Active Template: </span><span id="active-tpl-name"></span>
@@ -1234,6 +1336,16 @@
           <div class="card banner">
             <div class="label-xs">Up Next</div>
             <div id="t-next" class="turn-next">Up Next: Seat 2</div>
+          </div>
+        </div>
+
+        <div id="agenda-bar" class="agenda-bar hidden" aria-label="Session agenda">
+          <div id="agenda-steps" class="agenda-steps"></div>
+          <div class="row" style="gap:4px;flex-shrink:0;">
+            <button id="btn-ag-prev" type="button" class="btn" style="padding:3px 7px;font-size:11.5px;" aria-label="Previous agenda block">◀</button>
+            <button id="btn-ag-next" type="button" class="btn" style="padding:3px 7px;font-size:11.5px;" aria-label="Next agenda block">▶</button>
+            <button id="btn-ag-edit" type="button" class="btn" style="padding:3px 8px;font-size:11.5px;">Edit</button>
+            <button id="btn-ag-hide" type="button" class="btn" style="padding:3px 7px;font-size:11.5px;" aria-label="Hide agenda">&times;</button>
           </div>
         </div>
 
@@ -1267,6 +1379,8 @@
                 <label class="chk"><input id="chk-voice" type="checkbox" checked /><span>Say "Time's up!"</span></label>
               </div>
               <div class="row">
+                <button id="btn-open-prompts" type="button" class="btn">💬 Prompts</button>
+                <button id="btn-open-agenda" type="button" class="btn">🗓 Agenda</button>
                 <button id="btn-studio" type="button" class="btn btn-primary">🎵 Sound Studio</button>
                 <button id="btn-test-snd" type="button" class="btn">🔔 Test Sound</button>
                 <span id="snd-status" class="hidden" aria-live="polite"></span>
@@ -1331,6 +1445,7 @@
                     <span id="ka-lbl">🔒 Keep-Apart Rules (0)</span><span id="ka-chev" aria-hidden="true">▸</span>
                   </button>
                   <div class="row">
+                    <button id="btn-hist-clr" type="button" class="btn" style="padding:5px 9px;font-size:12px;" title="Clear recent teammate history">Clear History</button>
                     <button id="btn-export" type="button" class="btn" style="padding:5px 9px;font-size:12px;">⬇ Export JSON</button>
                     <button id="btn-import" type="button" class="btn" style="padding:5px 9px;font-size:12px;">⬆ Import JSON</button>
                     <input id="in-import-json" type="file" accept="application/json,.json" class="hidden" aria-label="Import JSON backup file" />
@@ -1364,9 +1479,14 @@
         </div>
         <div class="row">
           <label class="chk"><input id="chk-ab" type="checkbox" checked /><span>A/B Split</span></label>
+          <label class="chk"><input id="chk-avoid-recent" type="checkbox" checked /><span id="avoid-lbl">Avoid recent</span></label>
+          <label class="chk"><input id="chk-scores" type="checkbox" /><span>Scores</span></label>
+          <span id="score-leader" class="leader-badge hidden" aria-live="polite"></span>
+          <button id="btn-score-rst" type="button" class="btn hidden" title="Reset group scores">Reset Scores</button>
           <label class="chk"><input id="chk-norep" type="checkbox" checked /><span id="norep-lbl">No repeats</span></label>
           <button id="btn-rst-pool" type="button" class="btn">Reset Pool</button>
           <button id="btn-print" type="button" class="btn" title="Print Groups" aria-label="Print groups">🖨 Print</button>
+          <button id="btn-print-tents" type="button" class="btn" title="Print foldable Table Tents" aria-label="Print foldable table tents">⛺ Table Tents</button>
           <button id="btn-pick-stu" type="button" class="btn btn-indigo">🎯 Pick Participant</button>
           <button id="btn-pick-grp" type="button" class="btn btn-amber">🎲 Pick Random Group</button>
         </div>
@@ -1375,6 +1495,7 @@
       <h2 id="print-title" class="print-only"></h2>
       <div id="ka-warn" class="warn-bar hidden" role="status" aria-live="polite">Some keep-apart rules could not all be satisfied for this group size. Showing the lowest-conflict arrangement.</div>
       <div id="g-grid" class="groups-grid"></div>
+      <div id="print-tents" class="print-tents-only" aria-hidden="true"></div>
     </section>
   </main>
 
@@ -1568,6 +1689,66 @@
     </div>
   </div>
 
+  <div id="m-prompts" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-title">
+    <div class="modal wide">
+      <div class="row-between">
+        <div>
+          <h3 id="pr-title" class="m-title">💬 Discussion Prompt Queue</h3>
+          <div class="muted" style="font-size:13px;">Show one big readable prompt above your timer (one prompt per line)</div>
+        </div>
+        <button id="btn-pr-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Prompts">&times;</button>
+      </div>
+      <div class="row" style="gap:6px;">
+        <span class="label-xs">Starters:</span>
+        <button type="button" class="btn" data-pr-preset="conference">🎤 Conference Warm-Up</button>
+        <button type="button" class="btn" data-pr-preset="retro">🔁 Team Retro</button>
+        <button type="button" class="btn" data-pr-preset="checkin">📚 Session Check-In</button>
+      </div>
+      <textarea id="in-prompts" class="roster-ta" style="min-height:130px;max-height:240px;" aria-label="Discussion prompts, one per line" placeholder="Share one win from this week.&#10;What is one bottleneck your team is facing?&#10;What takeaway will you apply tomorrow?"></textarea>
+      <div class="row-between" style="padding-top:6px;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap;">
+        <label class="chk"><input id="chk-pr-show" type="checkbox" checked /><span>Show Prompt Banner</span></label>
+        <div class="row">
+          <button id="btn-pr-clr" type="button" class="btn btn-danger">Clear</button>
+          <button id="btn-pr-cancel" type="button" class="btn">Cancel</button>
+          <button id="btn-pr-save" type="button" class="btn btn-primary">Save Prompts</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="m-agenda" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ag-title">
+    <div class="modal wide">
+      <div class="row-between">
+        <div>
+          <h3 id="ag-title" class="m-title">🗓 Session Agenda &amp; Run-of-Show</h3>
+          <div class="muted" style="font-size:13px;">Chain timed blocks together and jump between phases with one tap</div>
+        </div>
+        <button id="btn-ag-x" type="button" class="btn" style="padding:4px 10px;font-size:18px;" aria-label="Close Agenda">&times;</button>
+      </div>
+      <div class="row" style="gap:6px;">
+        <span class="label-xs">Presets:</span>
+        <button type="button" class="btn" data-ag-preset="workshop">⚡ 30m Workshop</button>
+        <button type="button" class="btn" data-ag-preset="sync">🤝 45m Team Sync</button>
+        <button type="button" class="btn" data-ag-preset="class">📖 50m Class Period</button>
+      </div>
+      <div id="ag-editor-rows" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div>
+      <div>
+        <button id="btn-ag-add" type="button" class="btn">+ Add Block</button>
+      </div>
+      <div class="row-between" style="padding-top:6px;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap;">
+        <div class="row" style="gap:12px;">
+          <label class="chk"><input id="chk-ag-show" type="checkbox" checked /><span>Show Agenda Strip</span></label>
+          <label class="chk"><input id="chk-ag-auto" type="checkbox" /><span>Auto-advance when round ends</span></label>
+        </div>
+        <div class="row">
+          <button id="btn-ag-clr" type="button" class="btn btn-danger">Clear</button>
+          <button id="btn-ag-cancel" type="button" class="btn">Cancel</button>
+          <button id="btn-ag-save" type="button" class="btn btn-primary">Save Agenda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="m-confirm" class="backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-desc">
     <div class="modal">
       <h3 id="cf-title" class="m-title">Confirm Action</h3>
@@ -1720,9 +1901,50 @@
     const SAMPLE_P2 = ['Alex C.','Brooke M.','Caleb R.','Diana K.','Eli P.','Freya S.','Gavin T.','Harper L.','Ian W.','Jada B.','Kieran D.','Luna F.','Miles H.','Nora G.','Owen J.','Piper N.'];
     const defRoles = () => ['Facilitator','Recorder','Reporter','Timekeeper'].map((name) => ({ name, enabled: true }));
 
+    const PROMPT_PRESETS = {
+      conference: [
+        'Introduce yourself and share one goal for today.',
+        'What is the biggest challenge in your role right now?',
+        'Name one idea from this session you want to test next week.',
+      ],
+      retro: [
+        'What went well that we should keep doing?',
+        'What slowed us down or caused friction?',
+        'What is one concrete improvement we will commit to?',
+      ],
+      checkin: [
+        'Share a quick win or bright spot from this week.',
+        'What concept or question is still fuzzy for you?',
+        'Explain the key takeaway in one sentence to your group.',
+      ],
+    };
+    const AGENDA_PRESETS = {
+      workshop: [
+        { label: 'Welcome & Prompt', sec: 180 },
+        { label: 'Breakout Discussion', sec: 600 },
+        { label: 'Table Share-Out', sec: 300 },
+        { label: 'Key Takeaways', sec: 180 },
+      ],
+      sync: [
+        { label: 'Check-In', sec: 300 },
+        { label: 'Status Round', sec: 600 },
+        { label: 'Deep Dive', sec: 900 },
+        { label: 'Action Items', sec: 300 },
+      ],
+      class: [
+        { label: 'Warm-Up', sec: 300 },
+        { label: 'Mini-Lesson', sec: 600 },
+        { label: 'Team Practice', sec: 900 },
+        { label: 'Wrap-Up & Exit', sec: 300 },
+      ],
+    };
+
     // ==================== STATE ====================
     const S = {
       tab: 'timer', theme: 'light', soundOn: true, voiceOn: true, abSplit: true, noRepeats: true,
+      avoidRecent: true, showScores: false,
+      prompts: [], promptIdx: 0, showPrompts: false,
+      agenda: [], agendaIdx: 0, agendaOn: false, agendaAuto: false,
       sounds: { ...DEFAULT_SOUNDS }, customTpls: [], activeTpl: null,
       dur: 30, timeLeft: 30, seats: 4, seat: 1, loop: false, running: false, iv: null,
       classes: [], classId: null, groups: [], roleOff: 0, stuPool: [], grpPool: [],
@@ -2600,8 +2822,8 @@
 
     function seedClasses() {
       S.classes = [
-        { id: 'p1', name: 'Session 1 - Sample Group', students: SAMPLE_P1.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [] },
-        { id: 'p2', name: 'Session 2 - Team B',       students: SAMPLE_P2.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [] },
+        { id: 'p1', name: 'Session 1 - Sample Group', students: SAMPLE_P1.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [], recentHistory: [], scores: {} },
+        { id: 'p2', name: 'Session 2 - Team B',       students: SAMPLE_P2.map((n) => ({ name: n, present: true })), roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [], recentHistory: [], scores: {} },
       ];
       S.classId = 'p1';
     }
@@ -2682,6 +2904,45 @@
       return out;
     }
 
+    function sanitizePrompts(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.map((p) => String(p || '').trim().slice(0, 220)).filter(Boolean).slice(0, 20);
+    }
+
+    function sanitizeAgenda(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.slice(0, 12).map((item, i) => {
+        if (!item || typeof item !== 'object') return null;
+        const label = String(item.label || '').trim().slice(0, 48) || `Block ${i + 1}`;
+        const sec = clampInt(item.sec, 10, 3600, 300);
+        return { label, sec };
+      }).filter(Boolean);
+    }
+
+    function sanitizeRecentHistory(raw, validNameSet) {
+      if (!Array.isArray(raw)) return [];
+      return raw.slice(-3).map((round) => {
+        if (!Array.isArray(round)) return null;
+        const groups = round.map((g) => {
+          if (!Array.isArray(g)) return null;
+          return g.map((n) => String(n || '').trim()).filter((n) => n && (!validNameSet || validNameSet.has(n)));
+        }).filter((g) => g && g.length >= 2);
+        return groups.length ? groups : null;
+      }).filter(Boolean);
+    }
+
+    function sanitizeScores(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object') return out;
+      Object.keys(raw).slice(0, 40).forEach((k) => {
+        const key = String(k).trim().slice(0, 40);
+        if (!key) return;
+        const n = Number(raw[k]);
+        if (Number.isFinite(n)) out[key] = Math.max(-999, Math.min(999, Math.round(n)));
+      });
+      return out;
+    }
+
     function sanitizeStore(d) {
       if (!d || typeof d !== 'object') return null;
       const theme = THEMES.some((t) => t.id === d.theme) ? d.theme : 'light';
@@ -2694,6 +2955,7 @@
             const roles = Array.isArray(t.roles)
               ? t.roles.map((r) => String(r || '').trim().slice(0, 40)).filter(Boolean).slice(0, 12)
               : [];
+            const prompts = sanitizePrompts(t.prompts);
             return {
               id: typeof t.id === 'string' && t.id.trim() ? t.id.trim().slice(0, 64) : `ct_${i}_${Date.now()}`,
               builtin: false,
@@ -2703,6 +2965,7 @@
               loop: Boolean(t.loop),
               ab: Boolean(t.ab),
               roles: roles.length ? roles : ['Facilitator','Recorder','Reporter','Timekeeper'],
+              ...(prompts.length ? { prompts } : {}),
             };
           }).filter(Boolean)
         : [];
@@ -2736,6 +2999,8 @@
               : [];
             const lastGroups = sanitizeGroupList(c.lastGroups, seen);
             const savedGroupSets = sanitizeSavedGroupSets(c.savedGroupSets, seen);
+            const recentHistory = sanitizeRecentHistory(c.recentHistory, seen);
+            const scores = sanitizeScores(c.scores);
             return {
               id: typeof c.id === 'string' && c.id.trim() ? c.id.trim().slice(0, 64) : `c_${i}`,
               name: String(c.name || '').trim() || `Roster ${i + 1}`,
@@ -2745,6 +3010,8 @@
               groupSize: clampInt(c.groupSize, 2, 6, 4),
               lastGroups,
               savedGroupSets,
+              recentHistory,
+              scores,
             };
           }).filter(Boolean)
         : [];
@@ -2758,6 +3025,17 @@
       if (typeof d.voiceOn === 'boolean') prefs.voiceOn = d.voiceOn;
       if (typeof d.abSplit === 'boolean') prefs.abSplit = d.abSplit;
       if (typeof d.noRepeats === 'boolean') prefs.noRepeats = d.noRepeats;
+      if (typeof d.avoidRecent === 'boolean') prefs.avoidRecent = d.avoidRecent;
+      if (typeof d.showScores === 'boolean') prefs.showScores = d.showScores;
+      const prompts = sanitizePrompts(d.prompts);
+      if (prompts.length || Array.isArray(d.prompts)) prefs.prompts = prompts;
+      if (Number.isFinite(Number(d.promptIdx))) prefs.promptIdx = clampInt(d.promptIdx, 0, Math.max(0, prompts.length - 1), 0);
+      if (typeof d.showPrompts === 'boolean') prefs.showPrompts = d.showPrompts;
+      const agenda = sanitizeAgenda(d.agenda);
+      if (agenda.length || Array.isArray(d.agenda)) prefs.agenda = agenda;
+      if (Number.isFinite(Number(d.agendaIdx))) prefs.agendaIdx = clampInt(d.agendaIdx, 0, Math.max(0, agenda.length - 1), 0);
+      if (typeof d.agendaOn === 'boolean') prefs.agendaOn = d.agendaOn;
+      if (typeof d.agendaAuto === 'boolean') prefs.agendaAuto = d.agendaAuto;
       return { theme, sounds, customTpls, classes, classId, ...prefs };
     }
 
@@ -2774,6 +3052,15 @@
       if (clean.voiceOn !== undefined) S.voiceOn = clean.voiceOn;
       if (clean.abSplit !== undefined) S.abSplit = clean.abSplit;
       if (clean.noRepeats !== undefined) S.noRepeats = clean.noRepeats;
+      if (clean.avoidRecent !== undefined) S.avoidRecent = clean.avoidRecent;
+      if (clean.showScores !== undefined) S.showScores = clean.showScores;
+      if (clean.prompts !== undefined) S.prompts = clean.prompts;
+      if (clean.promptIdx !== undefined) S.promptIdx = clean.promptIdx;
+      if (clean.showPrompts !== undefined) S.showPrompts = clean.showPrompts;
+      if (clean.agenda !== undefined) S.agenda = clean.agenda;
+      if (clean.agendaIdx !== undefined) S.agendaIdx = clean.agendaIdx;
+      if (clean.agendaOn !== undefined) S.agendaOn = clean.agendaOn;
+      if (clean.agendaAuto !== undefined) S.agendaAuto = clean.agendaAuto;
     }
 
     function loadSyncMeta() {
@@ -2813,6 +3100,15 @@
         voiceOn: clean.voiceOn,
         abSplit: clean.abSplit,
         noRepeats: clean.noRepeats,
+        avoidRecent: clean.avoidRecent,
+        showScores: clean.showScores,
+        prompts: clean.prompts,
+        promptIdx: clean.promptIdx,
+        showPrompts: clean.showPrompts,
+        agenda: clean.agenda,
+        agendaIdx: clean.agendaIdx,
+        agendaOn: clean.agendaOn,
+        agendaAuto: clean.agendaAuto,
       });
     }
 
@@ -2839,6 +3135,9 @@
         dur: S.dur, seats: S.seats, loop: S.loop,
         soundOn: S.soundOn, voiceOn: S.voiceOn,
         abSplit: S.abSplit, noRepeats: S.noRepeats,
+        avoidRecent: S.avoidRecent, showScores: S.showScores,
+        prompts: S.prompts, promptIdx: S.promptIdx, showPrompts: S.showPrompts,
+        agenda: S.agenda, agendaIdx: S.agendaIdx, agendaOn: S.agendaOn, agendaAuto: S.agendaAuto,
       };
     }
 
@@ -2981,6 +3280,8 @@
         syncPrefsUI();
         applyTheme(S.theme, true);
         renderTimer();
+        renderPromptBar();
+        renderAgendaBar();
         renderGroupsTab();
         renderTplUI();
         syncMeta.lastCloudUpdatedAt = typeof updatedAt === 'string' ? updatedAt : null;
@@ -3188,7 +3489,7 @@
       });
     }
 
-    const MODALS = ['m-celeb','m-spot','m-class','m-studio','m-tpl','m-auth','m-custom','m-confirm'];
+    const MODALS = ['m-celeb','m-spot','m-class','m-studio','m-tpl','m-auth','m-custom','m-prompts','m-agenda','m-confirm'];
     function openM(id) {
       const el = $(id);
       if (!el) return;
@@ -3376,8 +3677,17 @@
         if (fromEnd) {
           playEvent('round');
           setTimeout(() => playAnnouncement('timesUp', "Time's up!"), 520);
-          launchConfetti();
-          openM('m-celeb');
+          if (S.agendaOn && S.agendaAuto && S.agenda.length && S.agendaIdx < S.agenda.length - 1) {
+            S.agendaIdx += 1;
+            const nextBlk = S.agenda[S.agendaIdx];
+            S.dur = nextBlk.sec; S.timeLeft = nextBlk.sec; S.seat = 1;
+            $('in-dur').value = nextBlk.sec;
+            saveStore(); renderAgendaBar(); renderTimer();
+            toast(`Next agenda block: ${nextBlk.label} (${fmtDurShort(nextBlk.sec)})`);
+          } else {
+            launchConfetti();
+            openM('m-celeb');
+          }
         } else {
           toast('Round complete! Press Reset to start from Seat 1.');
         }
@@ -3416,6 +3726,140 @@
       $('studio-rows').querySelectorAll('[data-sp]').forEach((b) => b.addEventListener('click', () => playEvent(b.getAttribute('data-sp'), true)));
     }
 
+    // ==================== PROMPTS, AGENDA & TABLE TENTS ====================
+    const fmtDurShort = (sec) => {
+      const s = Math.max(0, Math.round(Number(sec) || 0));
+      if (s % 60 === 0) return `${s / 60}m`;
+      const m = Math.floor(s / 60), r = s % 60;
+      return m > 0 ? `${m}m${r}s` : `${r}s`;
+    };
+
+    function renderPromptBar() {
+      const bar = $('prompt-bar');
+      if (!bar) return;
+      if (!S.showPrompts || !S.prompts.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      if (S.promptIdx >= S.prompts.length) S.promptIdx = 0;
+      if (S.promptIdx < 0) S.promptIdx = S.prompts.length - 1;
+      $('prompt-badge').textContent = S.prompts.length > 1 ? `Prompt ${S.promptIdx + 1} of ${S.prompts.length}` : 'Discussion Prompt';
+      $('prompt-text').textContent = S.prompts[S.promptIdx];
+      $('btn-prompt-prev').disabled = S.prompts.length <= 1;
+      $('btn-prompt-next').disabled = S.prompts.length <= 1;
+      bar.classList.remove('hidden');
+    }
+
+    function openPromptsModal() {
+      $('in-prompts').value = S.prompts.join('\n');
+      $('chk-pr-show').checked = S.prompts.length ? S.showPrompts : true;
+      openM('m-prompts');
+      setTimeout(() => $('in-prompts').focus(), 30);
+    }
+
+    let agDraft = [];
+    function renderAgendaBar() {
+      const bar = $('agenda-bar');
+      if (!bar) return;
+      if (!S.agendaOn || !S.agenda.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      if (S.agendaIdx >= S.agenda.length) S.agendaIdx = 0;
+      if (S.agendaIdx < 0) S.agendaIdx = S.agenda.length - 1;
+      $('agenda-steps').innerHTML = S.agenda.map((blk, i) => {
+        const cls = i === S.agendaIdx ? 'active' : (i < S.agendaIdx ? 'done' : '');
+        return `<button type="button" class="ag-pill ${cls}" data-ag-jump="${i}">${i + 1}. ${esc(blk.label)} · ${fmtDurShort(blk.sec)}</button>`;
+      }).join('');
+      $('agenda-steps').querySelectorAll('[data-ag-jump]').forEach((b) => b.addEventListener('click', () => {
+        selectAgendaBlock(Number(b.getAttribute('data-ag-jump')));
+      }));
+      bar.classList.remove('hidden');
+    }
+
+    function selectAgendaBlock(idx) {
+      if (!S.agenda.length) return;
+      const clamped = Math.max(0, Math.min(S.agenda.length - 1, idx));
+      const blk = S.agenda[clamped];
+      S.agendaIdx = clamped;
+      stopTimer();
+      S.dur = blk.sec; S.timeLeft = blk.sec; S.seat = 1;
+      $('in-dur').value = blk.sec;
+      saveStore(); renderAgendaBar(); renderTimer();
+      toast(`${blk.label} (${fmtDurShort(blk.sec)})`);
+    }
+
+    function renderAgendaEditor() {
+      const host = $('ag-editor-rows');
+      if (!agDraft.length) {
+        host.innerHTML = '<div class="muted" style="font-size:13px;padding:8px 0;">No agenda blocks yet — pick a preset above or click <strong>+ Add Block</strong>.</div>';
+        return;
+      }
+      host.innerHTML = agDraft.map((blk, i) => `
+        <div class="ag-row">
+          <input type="text" class="input" data-ag-lbl="${i}" value="${esc(blk.label)}" aria-label="Block ${i + 1} label" placeholder="e.g., Breakout Discussion" />
+          <input type="number" class="input" data-ag-min="${i}" min="0.5" max="60" step="0.5" value="${Number((blk.sec / 60).toFixed(1))}" aria-label="Block ${i + 1} minutes" title="Minutes" />
+          <span class="muted" style="font-size:12px;font-weight:700;">min</span>
+          <button type="button" class="btn btn-danger" data-ag-del="${i}" style="padding:4px 9px;" aria-label="Remove block ${i + 1}">&times;</button>
+        </div>`).join('');
+      host.querySelectorAll('[data-ag-lbl]').forEach((inp) => inp.addEventListener('change', () => {
+        agDraft[Number(inp.getAttribute('data-ag-lbl'))].label = inp.value.trim().slice(0, 48) || 'Block';
+      }));
+      host.querySelectorAll('[data-ag-min]').forEach((inp) => inp.addEventListener('change', () => {
+        const mins = Math.max(0.2, Math.min(60, Number(inp.value) || 1));
+        agDraft[Number(inp.getAttribute('data-ag-min'))].sec = Math.max(10, Math.min(3600, Math.round(mins * 60)));
+      }));
+      host.querySelectorAll('[data-ag-del]').forEach((b) => b.addEventListener('click', () => {
+        agDraft.splice(Number(b.getAttribute('data-ag-del')), 1);
+        renderAgendaEditor();
+      }));
+    }
+
+    function openAgendaModal() {
+      agDraft = S.agenda.length
+        ? S.agenda.map((b) => ({ label: b.label, sec: b.sec }))
+        : AGENDA_PRESETS.workshop.map((b) => ({ ...b }));
+      $('chk-ag-show').checked = S.agenda.length ? S.agendaOn : true;
+      $('chk-ag-auto').checked = S.agendaAuto;
+      renderAgendaEditor();
+      openM('m-agenda');
+    }
+
+    function printTableTents() {
+      if (!S.groups.length) { toast('Make groups first to print table tents'); return; }
+      const cls = getCls();
+      const roles = cls.roles.filter((r) => r.enabled).map((r) => r.name);
+      const rosterLabel = cls ? cls.name : 'BreakoutMix';
+      const renderFace = (g, extraCls) => {
+        const rolePool = roles.length
+          ? (roles.length >= g.members.length ? roles : [...roles, ...Array(g.members.length - roles.length).fill('Member')])
+          : [];
+        const items = g.members.map((m, idx) => {
+          const role = rolePool.length ? rolePool[(idx + S.roleOff) % rolePool.length] : '';
+          const ab = S.abSplit ? `<span class="ab ${m.ab === 'A' ? 'ab-a' : 'ab-b'}">${m.ab}</span>` : '';
+          return `<li><span class="tent-mem-left">${ab}<span>${esc(m.name)}</span></span>${role ? `<span class="r-tag">${esc(role)}</span>` : ''}</li>`;
+        }).join('');
+        return `<div class="tent-face ${extraCls}">
+          <div class="tent-kicker">${esc(rosterLabel)} · BreakoutMix</div>
+          <h2 class="tent-title">${esc(getGroupLabel(g))}</h2>
+          <ul class="tent-members">${items}</ul>
+        </div>`;
+      };
+      $('print-tents').innerHTML = S.groups.map((g) => `
+        <div class="tent-sheet">
+          ${renderFace(g, 'tent-top')}
+          <div class="tent-fold">✂ Fold Here</div>
+          ${renderFace(g, '')}
+        </div>`).join('');
+      const cleanup = () => {
+        document.body.classList.remove('print-tents');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      document.body.classList.add('print-tents');
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(() => { window.print(); setTimeout(cleanup, 1500); }, 40);
+    }
+
     // ==================== TEMPLATES ====================
     const allTpls = () => [...BUILTIN_TPLS, ...S.customTpls];
 
@@ -3445,6 +3889,7 @@
             <span class="tpl-tag">👥 Size ${esc(t.size)}</span>
             <span class="tpl-tag">${t.loop ? '🔁 Loop' : '⏹ No Loop'}</span>
             <span class="tpl-tag">${t.ab ? 'A/B On' : 'A/B Off'}</span>
+            ${Array.isArray(t.prompts) && t.prompts.length ? `<span class="tpl-tag">💬 ${t.prompts.length} ${t.prompts.length === 1 ? 'prompt' : 'prompts'}</span>` : ''}
           </div>
           <button type="button" class="btn btn-primary" data-at="${esc(t.id)}" style="width:100%;">Apply Template</button>
         </div>`).join('');
@@ -3470,6 +3915,12 @@
       if (cls) {
         cls.groupSize = t.size;
         if (Array.isArray(t.roles) && t.roles.length) cls.roles = t.roles.map((name) => ({ name, enabled: true }));
+      }
+      if (Array.isArray(t.prompts) && t.prompts.length) {
+        S.prompts = sanitizePrompts(t.prompts);
+        S.promptIdx = 0;
+        S.showPrompts = true;
+        renderPromptBar();
       }
       S.activeTpl = t;
       const hadGroups = S.groups.length > 0;
@@ -3574,6 +4025,7 @@
       }));
 
       updateNoRep();
+      updateAvoidLabel();
       renderGrid();
     }
 
@@ -3581,6 +4033,35 @@
       const cls = getCls();
       const cnt = cls ? cls.students.filter((s) => s.present).length : 0;
       $('norep-lbl').textContent = S.noRepeats ? `No repeats (${S.stuPool.length || cnt} left)` : 'No repeats';
+    }
+
+    function updateAvoidLabel() {
+      const cls = getCls();
+      const histLen = cls && Array.isArray(cls.recentHistory) ? cls.recentHistory.length : 0;
+      $('avoid-lbl').textContent = (S.avoidRecent && histLen) ? `Avoid recent (${histLen})` : 'Avoid recent';
+    }
+
+    function pairKey(a, b) {
+      return a < b ? `${a}\u0001${b}` : `${b}\u0001${a}`;
+    }
+
+    function buildRecentPairWeights(cls) {
+      const weights = new Map();
+      const hist = (cls && Array.isArray(cls.recentHistory)) ? cls.recentHistory : [];
+      // Most recent round carries highest weight (3, 2, 1)
+      hist.forEach((round, rIdx) => {
+        const w = hist.length - rIdx === 1 ? 3 : (hist.length - rIdx === 2 ? 2 : 1);
+        if (!Array.isArray(round)) return;
+        round.forEach((g) => {
+          for (let i = 0; i < g.length; i++) {
+            for (let j = i + 1; j < g.length; j++) {
+              const k = pairKey(g[i], g[j]);
+              weights.set(k, (weights.get(k) || 0) + w);
+            }
+          }
+        });
+      });
+      return weights;
     }
 
     const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -3598,24 +4079,34 @@
       const pres = cls.students.filter((s) => s.present).map((s) => s.name);
       if (pres.length < 2) { toast('Need at least 2 present participants'); return; }
       const sizes = balancedSizes(pres.length, cls.groupSize || 4);
-      const map = new Map(pres.map((s) => [s, new Set()]));
-      cls.keepApart.forEach(([a, b]) => { if (map.has(a) && map.has(b)) { map.get(a).add(b); map.get(b).add(a); } });
+      const kaMap = new Map(pres.map((s) => [s, new Set()]));
+      cls.keepApart.forEach(([a, b]) => { if (kaMap.has(a) && kaMap.has(b)) { kaMap.get(a).add(b); kaMap.get(b).add(a); } });
+      const recentWeights = S.avoidRecent ? buildRecentPairWeights(cls) : new Map();
 
-      let best = null, bestC = Infinity;
-      for (let t = 0; t < 150; t++) {
+      let best = null, bestScore = Infinity, bestKaConf = Infinity, bestRepeats = 0;
+      const tries = recentWeights.size ? 180 : 150;
+      for (let t = 0; t < tries; t++) {
         const gs = sizes.map(() => []);
-        const ord = shuffle(pres).sort((a, b) => map.get(b).size - map.get(a).size);
-        let conf = 0;
+        const ord = shuffle(pres).sort((a, b) => kaMap.get(b).size - kaMap.get(a).size);
+        let kaConf = 0, score = 0, repPairs = 0;
         for (const s of ord) {
-          let chosen = -1, minC = Infinity;
+          let chosen = -1, minCost = Infinity, chosenKa = 0, chosenRep = 0;
           for (const gi of shuffle(sizes.map((_, i) => i))) {
             if (gs[gi].length >= sizes[gi]) continue;
-            let c = 0; for (const m of gs[gi]) if (map.get(s).has(m)) c++;
-            if (c < minC) { minC = c; chosen = gi; if (c === 0) break; }
+            let ka = 0, rec = 0, rp = 0;
+            for (const m of gs[gi]) {
+              if (kaMap.get(s).has(m)) ka++;
+              if (recentWeights.size) {
+                const w = recentWeights.get(pairKey(s, m)) || 0;
+                if (w) { rec += w; rp++; }
+              }
+            }
+            const cost = ka * 1000 + rec;
+            if (cost < minCost) { minCost = cost; chosen = gi; chosenKa = ka; chosenRep = rp; if (cost === 0) break; }
           }
-          gs[chosen].push(s); conf += minC;
+          gs[chosen].push(s); kaConf += chosenKa; score += minCost; repPairs += chosenRep;
         }
-        if (conf < bestC) { bestC = conf; best = gs; if (conf === 0) break; }
+        if (score < bestScore) { bestScore = score; bestKaConf = kaConf; bestRepeats = repPairs; best = gs; if (score === 0) break; }
       }
 
       S.roleOff = 0; S.grpPool = []; S.hiGroup = null;
@@ -3625,9 +4116,16 @@
         members: mems.map((name, idx) => ({ name, ab: idx % 2 === 0 ? 'A' : 'B' })),
       }));
       cls.lastGroups = cloneGroups(S.groups);
+      if (!Array.isArray(cls.recentHistory)) cls.recentHistory = [];
+      cls.recentHistory.push(best.map((mems) => [...mems]));
+      if (cls.recentHistory.length > 3) cls.recentHistory = cls.recentHistory.slice(-3);
       saveStore();
-      $('ka-warn').classList.toggle('hidden', bestC === 0);
+      updateAvoidLabel();
+      $('ka-warn').classList.toggle('hidden', bestKaConf === 0);
       renderGrid();
+      if (S.avoidRecent && recentWeights.size) {
+        toast(bestRepeats === 0 ? 'New groups — zero recent repeat pairs!' : `New groups (${bestRepeats} unavoidable repeat ${bestRepeats === 1 ? 'pair' : 'pairs'})`);
+      }
     }
 
     // ==================== CUSTOM GROUPS & SAVED SETS ====================
@@ -3825,13 +4323,22 @@
       grid.setAttribute('data-rows', String(gRows));
       const roles = cls.roles.filter((r) => r.enabled).map((r) => r.name);
       const activeSeatIdx = isSplit ? (S.seat - 1) : -1;
+      if (!cls.scores || typeof cls.scores !== 'object') cls.scores = {};
       grid.innerHTML = S.groups.map((g) => {
         const rolePool = roles.length
           ? (roles.length >= g.members.length ? roles : [...roles, ...Array(g.members.length - roles.length).fill('Member')])
           : [];
+        const sKey = String(g.id);
+        const sVal = Number(cls.scores[sKey] || 0);
+        const scoreHtml = S.showScores ? `
+          <span class="score-ctrl" aria-label="Score for ${esc(getGroupLabel(g))}">
+            <button type="button" class="score-btn" data-sc="${esc(sKey)}:-1" aria-label="Subtract point from ${esc(getGroupLabel(g))}" title="−1 (Shift: −5)">−</button>
+            <span class="score-val">${sVal}</span>
+            <button type="button" class="score-btn" data-sc="${esc(sKey)}:1" aria-label="Add point to ${esc(getGroupLabel(g))}" title="+1 (Shift: +5)">+</button>
+          </span>` : '';
         return `
         <div class="card g-card ${S.hiGroup === g.id ? 'highlight' : ''}">
-          <div class="g-head"><h3 class="g-title">${esc(getGroupLabel(g))}</h3><span class="pill">${g.members.length} ${g.members.length === 1 ? 'member' : 'members'}</span></div>
+          <div class="g-head"><h3 class="g-title">${esc(getGroupLabel(g))}</h3><div class="row" style="gap:5px;flex-wrap:nowrap;">${scoreHtml}<span class="pill">${g.members.length} ${g.members.length === 1 ? 'member' : 'members'}</span></div></div>
           <ul class="m-list">
             ${g.members.map((m, idx) => {
               const role = rolePool.length ? rolePool[(idx + S.roleOff) % rolePool.length] : '';
@@ -3842,6 +4349,41 @@
           </ul>
         </div>`;
       }).join('');
+      if (S.showScores) {
+        grid.querySelectorAll('[data-sc]').forEach((b) => b.addEventListener('click', (e) => {
+          const [key, deltaStr] = b.getAttribute('data-sc').split(':');
+          const delta = Number(deltaStr) * (e.shiftKey ? 5 : 1);
+          cls.scores[key] = Math.max(-999, Math.min(999, (Number(cls.scores[key]) || 0) + delta));
+          saveStore();
+          renderGrid();
+        }));
+      }
+      updateScoreLeader();
+    }
+
+    function updateScoreLeader() {
+      const badge = $('score-leader');
+      const rstBtn = $('btn-score-rst');
+      if (!badge || !rstBtn) return;
+      rstBtn.classList.toggle('hidden', !S.showScores);
+      if (!S.showScores || !S.groups.length) {
+        badge.classList.add('hidden');
+        return;
+      }
+      const cls = getCls();
+      const scores = (cls && cls.scores) ? cls.scores : {};
+      let bestVal = -Infinity, leaders = [];
+      S.groups.forEach((g) => {
+        const v = Number(scores[String(g.id)] || 0);
+        if (v > bestVal) { bestVal = v; leaders = [getGroupLabel(g)]; }
+        else if (v === bestVal) leaders.push(getGroupLabel(g));
+      });
+      if (bestVal > 0 && leaders.length) {
+        badge.textContent = leaders.length === 1 ? `🏆 ${leaders[0]} (${bestVal})` : `🏆 Tie (${bestVal})`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
     }
 
     // ==================== RANDOM PICKER SPOTLIGHT ====================
@@ -3925,7 +4467,7 @@
       if (m === 'new') {
         if (!v) { toast('Please enter a roster name'); $('mc-in').focus(); return; }
         const id = 'c_' + Date.now();
-        S.classes.push({ id, name: v, students: [], roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [] });
+        S.classes.push({ id, name: v, students: [], roles: defRoles(), keepApart: [], groupSize: 4, lastGroups: [], savedGroupSets: [], recentHistory: [], scores: {} });
         S.classId = id;
       } else if (m === 'rename') {
         if (!v) { toast('Please enter a roster name'); $('mc-in').focus(); return; }
@@ -3950,6 +4492,9 @@
           dur: S.dur, seats: S.seats, loop: S.loop,
           soundOn: S.soundOn, voiceOn: S.voiceOn,
           abSplit: S.abSplit, noRepeats: S.noRepeats,
+          avoidRecent: S.avoidRecent, showScores: S.showScores,
+          prompts: S.prompts, promptIdx: S.promptIdx, showPrompts: S.showPrompts,
+          agenda: S.agenda, agendaIdx: S.agendaIdx, agendaOn: S.agendaOn, agendaAuto: S.agendaAuto,
         },
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -3981,6 +4526,8 @@
           syncPrefsUI();
           applyTheme(S.theme);
           renderTimer();
+          renderPromptBar();
+          renderAgendaBar();
           renderGroupsTab();
           renderTplUI();
           toast(`Imported ${clean.classes.length} roster${clean.classes.length === 1 ? '' : 's'}`);
@@ -3998,6 +4545,8 @@
       $('chk-voice').checked = S.voiceOn;
       $('chk-ab').checked = S.abSplit;
       $('chk-norep').checked = S.noRepeats;
+      $('chk-avoid-recent').checked = S.avoidRecent;
+      $('chk-scores').checked = S.showScores;
       $('sound-ico').textContent = S.soundOn ? '🔊' : '🔇';
       $('sound-lbl').textContent = S.soundOn ? 'Sound On' : 'Muted';
       $('btn-sound').setAttribute('aria-pressed', String(S.soundOn));
@@ -4148,6 +4697,64 @@
       $('in-dur').addEventListener('change', (e) => setDur(e.target.value));
       $('chk-loop').addEventListener('change', (e) => { S.loop = e.target.checked; saveStore(); renderTimer(); });
       $('chk-voice').addEventListener('change', (e) => { S.voiceOn = e.target.checked; saveStore(); });
+      $('btn-open-prompts').addEventListener('click', openPromptsModal);
+      $('btn-prompt-edit').addEventListener('click', openPromptsModal);
+      $('btn-prompt-prev').addEventListener('click', () => { if (S.prompts.length) { S.promptIdx = (S.promptIdx - 1 + S.prompts.length) % S.prompts.length; saveStore(); renderPromptBar(); } });
+      $('btn-prompt-next').addEventListener('click', () => { if (S.prompts.length) { S.promptIdx = (S.promptIdx + 1) % S.prompts.length; saveStore(); renderPromptBar(); } });
+      $('btn-prompt-hide').addEventListener('click', () => { S.showPrompts = false; saveStore(); renderPromptBar(); });
+      $('btn-pr-x').addEventListener('click', () => closeM('m-prompts'));
+      $('btn-pr-cancel').addEventListener('click', () => closeM('m-prompts'));
+      $('btn-pr-clr').addEventListener('click', () => { $('in-prompts').value = ''; });
+      document.querySelectorAll('[data-pr-preset]').forEach((b) => b.addEventListener('click', () => {
+        const p = PROMPT_PRESETS[b.getAttribute('data-pr-preset')];
+        if (p) $('in-prompts').value = p.join('\n');
+      }));
+      $('btn-pr-save').addEventListener('click', () => {
+        const lines = sanitizePrompts($('in-prompts').value.split('\n'));
+        S.prompts = lines;
+        S.promptIdx = 0;
+        S.showPrompts = lines.length > 0 && $('chk-pr-show').checked;
+        saveStore(); renderPromptBar(); closeM('m-prompts');
+        toast(lines.length ? `Saved ${lines.length} ${lines.length === 1 ? 'prompt' : 'prompts'}` : 'Prompts cleared');
+      });
+
+      $('btn-open-agenda').addEventListener('click', openAgendaModal);
+      $('btn-ag-edit').addEventListener('click', openAgendaModal);
+      $('btn-ag-prev').addEventListener('click', () => selectAgendaBlock(S.agendaIdx - 1));
+      $('btn-ag-next').addEventListener('click', () => selectAgendaBlock(S.agendaIdx + 1));
+      $('btn-ag-hide').addEventListener('click', () => { S.agendaOn = false; saveStore(); renderAgendaBar(); });
+      $('btn-ag-x').addEventListener('click', () => closeM('m-agenda'));
+      $('btn-ag-cancel').addEventListener('click', () => closeM('m-agenda'));
+      $('btn-ag-add').addEventListener('click', () => {
+        if (agDraft.length >= 12) { toast('Maximum 12 agenda blocks'); return; }
+        agDraft.push({ label: `Phase ${agDraft.length + 1}`, sec: 300 });
+        renderAgendaEditor();
+      });
+      $('btn-ag-clr').addEventListener('click', () => { agDraft = []; renderAgendaEditor(); });
+      document.querySelectorAll('[data-ag-preset]').forEach((b) => b.addEventListener('click', () => {
+        const p = AGENDA_PRESETS[b.getAttribute('data-ag-preset')];
+        if (p) { agDraft = p.map((x) => ({ ...x })); renderAgendaEditor(); }
+      }));
+      $('btn-ag-save').addEventListener('click', () => {
+        // Commit any focused input changes before saving
+        const rows = $('ag-editor-rows');
+        rows.querySelectorAll('[data-ag-lbl]').forEach((inp) => {
+          const i = Number(inp.getAttribute('data-ag-lbl'));
+          if (agDraft[i]) agDraft[i].label = inp.value.trim().slice(0, 48) || `Block ${i + 1}`;
+        });
+        rows.querySelectorAll('[data-ag-min]').forEach((inp) => {
+          const i = Number(inp.getAttribute('data-ag-min'));
+          const mins = Math.max(0.2, Math.min(60, Number(inp.value) || 1));
+          if (agDraft[i]) agDraft[i].sec = Math.max(10, Math.min(3600, Math.round(mins * 60)));
+        });
+        S.agenda = sanitizeAgenda(agDraft);
+        S.agendaIdx = 0;
+        S.agendaAuto = $('chk-ag-auto').checked;
+        S.agendaOn = S.agenda.length > 0 && $('chk-ag-show').checked;
+        saveStore(); renderAgendaBar(); closeM('m-agenda');
+        toast(S.agenda.length ? `Saved ${S.agenda.length} agenda blocks` : 'Agenda cleared');
+      });
+
       $('btn-studio').addEventListener('click', () => { getCtx(); renderStudio(); openM('m-studio'); });
       $('btn-test-snd').addEventListener('click', async () => {
         if (!S.soundOn) {
@@ -4281,6 +4888,7 @@
         S.customTpls.push({
           id: 'ct_' + Date.now(), builtin: false, name, dur: S.dur, size: cls ? cls.groupSize : S.seats,
           loop: S.loop, ab: S.abSplit, roles: cls ? cls.roles.filter((r) => r.enabled).map((r) => r.name) : ['Facilitator','Recorder','Reporter','Timekeeper'],
+          ...(S.prompts.length ? { prompts: [...S.prompts] } : {}),
         });
         saveStore(); $('in-tpl-name').value = ''; $('tpl-form').classList.add('hidden'); renderTplModal(); toast(`Saved "${name}"`);
       });
@@ -4362,6 +4970,13 @@
         saveStore(); renderGroupsTab();
         toast('Cleared all keep-apart rules');
       });
+      $('btn-hist-clr').addEventListener('click', () => {
+        const cls = getCls();
+        if (!cls) return;
+        cls.recentHistory = [];
+        saveStore(); updateAvoidLabel();
+        toast('Cleared recent teammate history');
+      });
       $('btn-export').addEventListener('click', exportBackup);
       $('btn-import').addEventListener('click', () => $('in-import-json').click());
       $('in-import-json').addEventListener('change', (e) => {
@@ -4371,7 +4986,18 @@
       });
       $('btn-print').addEventListener('click', () => {
         if (!S.groups.length) { toast('Make groups first to print'); return; }
+        document.body.classList.remove('print-tents');
         window.print();
+      });
+      $('btn-print-tents').addEventListener('click', printTableTents);
+      $('chk-avoid-recent').addEventListener('change', (e) => { S.avoidRecent = e.target.checked; saveStore(); updateAvoidLabel(); });
+      $('chk-scores').addEventListener('change', (e) => { S.showScores = e.target.checked; saveStore(); renderGrid(); });
+      $('btn-score-rst').addEventListener('click', () => {
+        const cls = getCls();
+        if (!cls) return;
+        cls.scores = {};
+        saveStore(); renderGrid();
+        toast('Scores reset to 0');
       });
       $('btn-make').addEventListener('click', makeGroups);
       $('btn-custom-grp').addEventListener('click', openCustomGroupsModal);
@@ -4701,6 +5327,8 @@
       syncPrefsUI();
       applyTheme(S.theme, true);
       renderTimer();
+      renderPromptBar();
+      renderAgendaBar();
       renderGroupsTab();
       renderTplUI();
       updateAccountUI();
