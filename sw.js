@@ -1,4 +1,4 @@
-const CACHE_NAME = 'breakoutmix-pwa-v13';
+const CACHE_NAME = 'breakoutmix-pwa-v14';
 const APP_SHELL = [
   './',
   './index.html',
