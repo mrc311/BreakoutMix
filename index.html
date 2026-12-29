@@ -3856,8 +3856,10 @@
         window.removeEventListener('afterprint', cleanup);
       };
       document.body.classList.add('print-tents');
+      void $('print-tents').offsetHeight;
       window.addEventListener('afterprint', cleanup);
-      setTimeout(() => { window.print(); setTimeout(cleanup, 1500); }, 40);
+      // Call synchronously inside click gesture so iOS Safari does not block printing
+      window.print();
     }
 
     // ==================== TEMPLATES ====================
