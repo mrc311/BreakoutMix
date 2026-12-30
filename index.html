@@ -770,7 +770,33 @@
     }
     .update-bar .btn-upd { padding: 7px 12px; font-size: 13px; white-space: nowrap; }
     .update-bar .btn-upd-x { padding: 4px 8px; font-size: 16px; line-height: 1; }
-    .in-dur { width: 76px; text-align: center; }
+    .in-dur { width: 72px; text-align: center; }
+    .dur-min-wrap { display: inline-flex; align-items: center; gap: 4px; }
+    .dur-unit { font-size: 12px; font-weight: 800; color: var(--muted); }
+    .t-quick-toggles {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; max-width: 820px;
+    }
+    .t-toggle-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 13px; font-weight: 800;
+      box-shadow: var(--shadow);
+      transition: transform .1s ease, background .15s ease, border-color .15s ease;
+    }
+    .t-toggle-pill:hover { border-color: var(--accent); }
+    .t-toggle-pill.active {
+      background: var(--accent); color: var(--accent-fg); border-color: transparent;
+    }
+    .tpl-card.active {
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 2px rgba(13,148,136,.18);
+    }
+    .tpl-chip.active {
+      background: var(--accent); color: var(--accent-fg); border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(13,148,136,.22);
+    }
     .t-set-foot { padding-top: 10px; border-top: 1px solid var(--border); }
     .t-set-checks { gap: 16px; }
     .btn-make { padding: 10px 18px; font-size: 15px; }
@@ -1050,6 +1076,8 @@
       main[data-view="split"] #prompt-bar { order: 1; padding: 7px 10px; border-radius: 12px; gap: 4px; }
       main[data-view="split"] #prompt-bar .prompt-text { font-size: clamp(13px, 1.65dvh, 17px); }
       main[data-view="split"] #agenda-bar { order: 6; padding: 6px 8px; border-radius: 12px; }
+      main[data-view="split"] .t-quick-toggles { order: 6; gap: 5px; }
+      main[data-view="split"] .t-toggle-pill { padding: 4px 10px; font-size: 11.5px; }
       main[data-view="split"] .ag-pill { padding: 3px 7px; font-size: 10.5px; }
       main[data-view="split"] .banners { order: 2; gap: 7px; }
       main[data-view="split"] .banner { padding: clamp(8px, 1.1dvh, 13px) 12px; border-radius: 14px; }
@@ -1163,6 +1191,7 @@
       main[data-view="split"] #active-tpl,
       main[data-view="split"] #agenda-bar,
       main[data-view="split"] #quick-tpls,
+      main[data-view="split"] .t-quick-toggles,
       main[data-view="split"] .t-tip,
       main[data-view="split"] .timer-side .collapsible { display: none; }
       main[data-view="split"] #prompt-bar { order: 0; padding: 5px 8px; border-radius: 9px; gap: 2px; border-left-width: 3px; }
@@ -1349,6 +1378,11 @@
           <button id="btn-t-toggle" type="button" class="btn btn-primary btn-lg" style="min-width:155px;">Start</button>
           <button id="btn-t-next" type="button" class="btn btn-lg">Next Turn ⏭</button>
           <button id="btn-t-reset" type="button" class="btn btn-lg">Reset</button>
+          <button id="btn-add-min" type="button" class="btn btn-sm" title="Add 1 minute to timer">+1 min</button>
+        </div>
+        <div class="t-quick-toggles">
+          <button id="btn-toggle-prompt" type="button" class="t-toggle-pill" aria-pressed="false">💬 Show Prompt</button>
+          <button id="btn-toggle-agenda" type="button" class="t-toggle-pill" aria-pressed="false">🗓 Show Agenda</button>
         </div>
         <div class="muted t-tip">Tip: Press <kbd>Space</kbd> to Start / Pause</div>
       </div>
@@ -1409,14 +1443,17 @@
             </div>
             <div class="grid-2">
               <div>
-                <div class="label-xs" style="margin-bottom:7px;">Turn Duration (seconds)</div>
-                <div class="row">
+                <div class="label-xs" style="margin-bottom:7px;">Turn Duration</div>
+                <div class="row" style="gap:6px;">
                   <button type="button" class="btn" data-dur="15">15s</button>
                   <button type="button" class="btn" data-dur="30">30s</button>
                   <button type="button" class="btn" data-dur="45">45s</button>
                   <button type="button" class="btn" data-dur="60">60s</button>
                   <button type="button" class="btn" data-dur="90">90s</button>
-                  <input id="in-dur" type="number" min="5" max="3600" value="30" class="input in-dur" aria-label="Turn duration in seconds" />
+                  <span class="dur-min-wrap">
+                    <input id="in-dur" type="number" min="0.1" max="60" step="0.5" value="0.5" class="input in-dur" aria-label="Turn duration in minutes" title="Enter duration in minutes (e.g., 0.5 = 30s, 2 = 2m)" />
+                    <span class="dur-unit">min</span>
+                  </span>
                 </div>
               </div>
               <div>
@@ -3746,7 +3783,7 @@
             S.agendaIdx += 1;
             const nextBlk = S.agenda[S.agendaIdx];
             S.dur = nextBlk.sec; S.timeLeft = nextBlk.sec; S.seat = 1;
-            $('in-dur').value = nextBlk.sec;
+            syncDurInput();
             saveStore(); renderAgendaBar(); renderTimer();
             toast(`Next agenda block: ${nextBlk.label} (${fmtDurShort(nextBlk.sec)})`);
           } else {
@@ -3759,15 +3796,58 @@
       }
     }
 
+    function syncDurInput() {
+      const el = $('in-dur');
+      if (el) el.value = Number((S.dur / 60).toFixed(2));
+      document.querySelectorAll('[data-dur]').forEach((b) => {
+        const active = Number(b.getAttribute('data-dur')) === S.dur;
+        b.classList.toggle('btn-primary', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    }
+
     function resetTimer() { stopTimer(); S.seat = 1; S.timeLeft = S.dur; renderTimer(); }
     function setDur(sec) {
       const n = Number(sec);
       const v = Number.isFinite(n) ? Math.max(5, Math.min(3600, Math.round(n))) : S.dur;
       S.dur = v; S.timeLeft = v;
       if (S.running) endAt = Date.now() + S.timeLeft * 1000;
-      $('in-dur').value = v;
+      syncDurInput();
       saveStore();
       renderTimer();
+    }
+
+    function addOneMinute() {
+      const add = 60;
+      const nextLeft = Math.min(3600, S.timeLeft + add);
+      if (nextLeft === S.timeLeft) { toast('Maximum timer duration is 60 minutes'); return; }
+      const added = nextLeft - S.timeLeft;
+      S.timeLeft = nextLeft;
+      if (!S.running && nextLeft > S.dur) S.dur = nextLeft;
+      else if (S.timeLeft > S.dur) S.dur = S.timeLeft;
+      else S.dur = Math.min(3600, S.dur + added);
+      if (S.running) endAt = Date.now() + S.timeLeft * 1000;
+      syncDurInput();
+      saveStore();
+      renderTimer();
+      toast(`+1 min (${fmt(S.timeLeft)})`);
+    }
+
+    function syncQuickToggles() {
+      const pb = $('btn-toggle-prompt');
+      if (pb) {
+        const on = Boolean(S.showPrompts && S.prompts.length);
+        pb.classList.toggle('active', on);
+        pb.setAttribute('aria-pressed', String(on));
+        pb.textContent = on ? '💬 Prompt: On' : '💬 Show Prompt';
+      }
+      const ab = $('btn-toggle-agenda');
+      if (ab) {
+        const on = Boolean(S.agendaOn && S.agenda.length);
+        ab.classList.toggle('active', on);
+        ab.setAttribute('aria-pressed', String(on));
+        ab.textContent = on ? '🗓 Agenda: On' : '🗓 Show Agenda';
+      }
     }
 
     // ==================== SOUND STUDIO ====================
@@ -3804,6 +3884,7 @@
       if (!bar) return;
       if (!S.showPrompts || !S.prompts.length) {
         bar.classList.add('hidden');
+        syncQuickToggles();
         return;
       }
       if (S.promptIdx >= S.prompts.length) S.promptIdx = 0;
@@ -3813,6 +3894,7 @@
       $('btn-prompt-prev').disabled = S.prompts.length <= 1;
       $('btn-prompt-next').disabled = S.prompts.length <= 1;
       bar.classList.remove('hidden');
+      syncQuickToggles();
     }
 
     function openPromptsModal() {
@@ -3828,6 +3910,7 @@
       if (!bar) return;
       if (!S.agendaOn || !S.agenda.length) {
         bar.classList.add('hidden');
+        syncQuickToggles();
         return;
       }
       if (S.agendaIdx >= S.agenda.length) S.agendaIdx = 0;
@@ -3840,6 +3923,7 @@
         selectAgendaBlock(Number(b.getAttribute('data-ag-jump')));
       }));
       bar.classList.remove('hidden');
+      syncQuickToggles();
     }
 
     function selectAgendaBlock(idx) {
@@ -3849,7 +3933,7 @@
       S.agendaIdx = clamped;
       stopTimer();
       S.dur = blk.sec; S.timeLeft = blk.sec; S.seat = 1;
-      $('in-dur').value = blk.sec;
+      syncDurInput();
       saveStore(); renderAgendaBar(); renderTimer();
       toast(`${blk.label} (${fmtDurShort(blk.sec)})`);
     }
@@ -3949,9 +4033,14 @@
       if (S.activeTpl) { $('active-tpl-name').textContent = S.activeTpl.name; ban.classList.remove('hidden'); }
       else ban.classList.add('hidden');
 
+      const quickList = BUILTIN_TPLS.slice(0, 5);
+      const activeInMore = Boolean(S.activeTpl && !quickList.some((q) => q.id === S.activeTpl.id));
       $('quick-tpls').innerHTML = `<span class="label-xs" style="margin-right:4px;">Quick Templates:</span>` +
-        BUILTIN_TPLS.slice(0, 5).map((t) => `<button type="button" class="tpl-chip ${S.activeTpl?.id === t.id ? 'active' : ''}" data-qt="${esc(t.id)}">${esc(t.name)}</button>`).join('') +
-        `<button type="button" class="tpl-chip" id="btn-all-tpls">All →</button>`;
+        quickList.map((t) => {
+          const isAct = S.activeTpl?.id === t.id;
+          return `<button type="button" class="tpl-chip ${isAct ? 'active' : ''}" data-qt="${esc(t.id)}" aria-pressed="${isAct}">${isAct ? '✓ ' : ''}${esc(t.name)}</button>`;
+        }).join('') +
+        `<button type="button" class="tpl-chip ${activeInMore ? 'active' : ''}" id="btn-all-tpls">${activeInMore ? '✓ All →' : 'All →'}</button>`;
       $('quick-tpls').querySelectorAll('[data-qt]').forEach((b) => b.addEventListener('click', () => {
         const t = allTpls().find((x) => x.id === b.getAttribute('data-qt')); if (t) applyTpl(t);
       }));
@@ -3959,21 +4048,24 @@
     }
 
     function renderTplModal() {
-      $('tpl-grid').innerHTML = allTpls().map((t) => `
-        <div class="tpl-card">
+      $('tpl-grid').innerHTML = allTpls().map((t) => {
+        const isAct = S.activeTpl?.id === t.id;
+        return `
+        <div class="tpl-card ${isAct ? 'active' : ''}">
           <div class="row-between">
             <strong style="font-size:15px;">${esc(t.name)}</strong>
-            ${!t.builtin ? `<button type="button" class="btn btn-danger" data-dt="${esc(t.id)}" style="padding:2px 8px;font-size:12px;">Delete</button>` : ''}
+            ${isAct ? '<span class="badge-ok">✓ Active</span>' : (!t.builtin ? `<button type="button" class="btn btn-danger" data-dt="${esc(t.id)}" style="padding:2px 8px;font-size:12px;">Delete</button>` : '')}
           </div>
           <div class="row" style="gap:5px;">
-            <span class="tpl-tag">⏱ ${esc(t.dur)}s</span>
+            <span class="tpl-tag">⏱ ${esc(fmtDurShort(t.dur))}</span>
             <span class="tpl-tag">👥 Size ${esc(t.size)}</span>
             <span class="tpl-tag">${t.loop ? '🔁 Loop' : '⏹ No Loop'}</span>
             <span class="tpl-tag">${t.ab ? 'A/B On' : 'A/B Off'}</span>
             ${Array.isArray(t.prompts) && t.prompts.length ? `<span class="tpl-tag">💬 ${t.prompts.length} ${t.prompts.length === 1 ? 'prompt' : 'prompts'}</span>` : ''}
           </div>
-          <button type="button" class="btn btn-primary" data-at="${esc(t.id)}" style="width:100%;">Apply Template</button>
-        </div>`).join('');
+          <button type="button" class="btn btn-primary" data-at="${esc(t.id)}" style="width:100%;">${isAct ? '✓ Applied (Re-apply)' : 'Apply Template'}</button>
+        </div>`;
+      }).join('');
       $('tpl-grid').querySelectorAll('[data-at]').forEach((b) => b.addEventListener('click', () => {
         const t = allTpls().find((x) => x.id === b.getAttribute('data-at'));
         if (t) { applyTpl(t); closeM('m-tpl'); }
@@ -3989,7 +4081,7 @@
     function applyTpl(t) {
       stopTimer();
       S.dur = t.dur; S.timeLeft = t.dur; S.seats = t.size; S.seat = 1; S.loop = !!t.loop;
-      $('in-dur').value = t.dur; $('chk-loop').checked = S.loop;
+      syncDurInput(); $('chk-loop').checked = S.loop;
       S.abSplit = !!t.ab; $('chk-ab').checked = S.abSplit;
       const cls = getCls();
       const prevSize = cls ? cls.groupSize : S.seats;
@@ -4633,7 +4725,8 @@
     }
 
     function syncPrefsUI() {
-      $('in-dur').value = S.dur;
+      syncDurInput();
+      syncQuickToggles();
       $('chk-loop').checked = S.loop;
       $('chk-voice').checked = S.voiceOn;
       $('chk-ab').checked = S.abSplit;
@@ -4784,13 +4877,28 @@
       $('btn-t-toggle').addEventListener('click', toggleTimer);
       $('btn-t-next').addEventListener('click', () => nextTurn(false));
       $('btn-t-reset').addEventListener('click', resetTimer);
+      $('btn-add-min').addEventListener('click', addOneMinute);
+      $('btn-toggle-prompt').addEventListener('click', () => {
+        if (!S.prompts.length) { openPromptsModal(); return; }
+        S.showPrompts = !S.showPrompts;
+        saveStore(); renderPromptBar();
+      });
+      $('btn-toggle-agenda').addEventListener('click', () => {
+        if (!S.agenda.length) { openAgendaModal(); return; }
+        S.agendaOn = !S.agendaOn;
+        saveStore(); renderAgendaBar();
+      });
       $('btn-t-settings').addEventListener('click', () => {
         const h = $('t-set-body').classList.toggle('hidden');
         $('t-set-chev').textContent = h ? '▸' : '▾';
         $('btn-t-settings').setAttribute('aria-expanded', String(!h));
       });
       document.querySelectorAll('[data-dur]').forEach((b) => b.addEventListener('click', () => setDur(Number(b.getAttribute('data-dur')))));
-      $('in-dur').addEventListener('change', (e) => setDur(e.target.value));
+      $('in-dur').addEventListener('change', (e) => {
+        const mins = Number(e.target.value);
+        if (!Number.isFinite(mins) || mins <= 0) { syncDurInput(); return; }
+        setDur(mins * 60);
+      });
       $('chk-loop').addEventListener('change', (e) => { S.loop = e.target.checked; saveStore(); renderTimer(); });
       $('chk-voice').addEventListener('change', (e) => { S.voiceOn = e.target.checked; saveStore(); });
       $('btn-open-prompts').addEventListener('click', openPromptsModal);
