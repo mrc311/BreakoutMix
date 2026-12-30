@@ -824,6 +824,32 @@
     }
 
     .setup-grid { display: flex; flex-direction: column; gap: 12px; }
+    .t-facil-btns {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    .t-facil-btn {
+      padding: 13px 16px; font-size: 16px; font-weight: 900; border-radius: 14px;
+      min-height: 48px; width: 100%;
+    }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 9px; }
+    .t-tpl-wrap {
+      padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .t-tpl-wrap .quick-tpls {
+      order: initial; justify-content: flex-start; max-width: none;
+    }
+    .picker-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px;
+    }
+    .picker-bar-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: 1; }
+    .picker-bar .btn-lg {
+      padding: 11px 20px; font-size: 16px; border-radius: 13px; min-height: 46px;
+    }
+    .gset-grid {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
+    }
     .setup-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .setup-divider { padding-top: 10px; border-top: 1px solid var(--border); }
     .action-bar { padding: 14px 18px; }
@@ -905,7 +931,8 @@
       .timer-side .col-body > .t-set-foot { gap: clamp(8px, 1vw, 14px); padding-top: clamp(8px, 1.1dvh, 14px); }
       .timer-side .col-body > .t-set-foot .row { gap: clamp(8px, 1vw, 14px); flex-wrap: nowrap; }
       .timer-side .col-body .chk { font-size: clamp(13px, 1.45dvh, 17px); white-space: nowrap; }
-      .timer-side #btn-studio, .timer-side #btn-test-snd { padding: clamp(7px, 1dvh, 12px) clamp(11px, 1vw, 18px); font-size: clamp(13px, 1.45dvh, 17px); white-space: nowrap; }
+      .timer-side .t-facil-btn { padding: clamp(11px, 1.45dvh, 16px) clamp(14px, 1.4vw, 22px); font-size: clamp(15px, 1.8dvh, 20px); min-height: clamp(44px, 5.4dvh, 56px); }
+      .timer-side #btn-studio, .timer-side #btn-test-snd { padding: clamp(4px, 0.55dvh, 7px) clamp(8px, 0.7vw, 12px); font-size: clamp(11px, 1.2dvh, 13px); white-space: nowrap; border-radius: 9px; }
 
       /* Sound Studio Modal: 2-column zero-scroll big-screen layout */
       #m-studio .modal.wide {
@@ -1056,6 +1083,8 @@
       main[data-view="split"] .timer-side .collapsible { display: none; }
 
       main[data-view="split"] .groups-wrap { min-width: 0; }
+      main[data-view="split"] .picker-bar { padding: 7px 10px; gap: 6px; }
+      main[data-view="split"] .picker-bar .btn-lg { padding: 7px 12px; font-size: 13px; min-height: 36px; border-radius: 10px; }
       main[data-view="split"] .action-bar { padding: clamp(6px, 0.8dvh, 10px) 12px; gap: 6px 10px; flex-wrap: wrap; }
       main[data-view="split"] .action-bar .row { gap: 5px; flex-wrap: wrap; }
       main[data-view="split"] .action-bar .btn,
@@ -1171,6 +1200,8 @@
       main[data-view="split"] .bar .btn,
       main[data-view="split"] .action-bar .btn,
       main[data-view="split"] .action-bar .seg-btn { padding: 3px 6px; font-size: 11px; min-height: 27px; border-radius: 7px; }
+      main[data-view="split"] .picker-bar { padding: 5px 7px; gap: 5px; border-radius: 12px; }
+      main[data-view="split"] .picker-bar .btn-lg { padding: 5px 9px; font-size: 11.5px; min-height: 30px; border-radius: 8px; }
       main[data-view="split"] .action-bar .btn-make { padding: 3px 8px; font-size: 11.5px; }
       main[data-view="split"] .action-bar .chk { font-size: 11px; gap: 3px; }
       main[data-view="split"] .bar .input { padding: 3px 6px; font-size: 11.5px; min-height: 27px; }
@@ -1367,13 +1398,15 @@
           </div>
         </div>
 
-        <div id="quick-tpls" class="quick-tpls"></div>
-
         <div class="card collapsible">
           <button id="btn-t-settings" type="button" class="col-head" aria-expanded="true" aria-controls="t-set-body">
-            <span>⚙️ Timer Settings & Sound Studio</span><span id="t-set-chev" aria-hidden="true">▾</span>
+            <span>⚙️ Timer Settings &amp; Sound Studio</span><span id="t-set-chev" aria-hidden="true">▾</span>
           </button>
           <div id="t-set-body" class="col-body">
+            <div class="t-facil-btns">
+              <button id="btn-open-prompts" type="button" class="btn btn-primary t-facil-btn">💬 Prompts</button>
+              <button id="btn-open-agenda" type="button" class="btn btn-indigo t-facil-btn">🗓 Agenda</button>
+            </div>
             <div class="grid-2">
               <div>
                 <div class="label-xs" style="margin-bottom:7px;">Turn Duration (seconds)</div>
@@ -1391,16 +1424,17 @@
                 <div id="t-size-row" class="row"></div>
               </div>
             </div>
+            <div class="t-tpl-wrap">
+              <div id="quick-tpls" class="quick-tpls"></div>
+            </div>
             <div class="row-between t-set-foot">
               <div class="row t-set-checks">
                 <label class="chk"><input id="chk-loop" type="checkbox" /><span>Auto-loop rounds</span></label>
                 <label class="chk"><input id="chk-voice" type="checkbox" checked /><span>Say "Time's up!"</span></label>
               </div>
-              <div class="row">
-                <button id="btn-open-prompts" type="button" class="btn">💬 Prompts</button>
-                <button id="btn-open-agenda" type="button" class="btn">🗓 Agenda</button>
-                <button id="btn-studio" type="button" class="btn btn-primary">🎵 Sound Studio</button>
-                <button id="btn-test-snd" type="button" class="btn">🔔 Test Sound</button>
+              <div class="row" style="gap:6px;">
+                <button id="btn-studio" type="button" class="btn btn-sm">🎵 Sound Studio</button>
+                <button id="btn-test-snd" type="button" class="btn btn-sm">🔔 Test Sound</button>
                 <span id="snd-status" class="hidden" aria-live="polite"></span>
               </div>
             </div>
@@ -1485,29 +1519,41 @@
         </div>
       </div>
 
-      <div class="card bar action-bar row-between">
-        <div class="row">
-          <div class="seg">
-            <span class="label-xs" style="padding:0 6px;">Size</span>
-            <div id="g-size-seg" class="row" style="gap:3px;"></div>
+      <div class="card collapsible full">
+        <button id="btn-gset" type="button" class="col-head" aria-expanded="false" aria-controls="gset-body">
+          <span id="gset-lbl">⚙️ Group Settings · Size 4 · A/B On</span><span id="gset-chev" aria-hidden="true">▸</span>
+        </button>
+        <div id="gset-body" class="col-body hidden">
+          <div class="gset-grid">
+            <div class="row">
+              <div class="seg">
+                <span class="label-xs" style="padding:0 6px;">Size</span>
+                <div id="g-size-seg" class="row" style="gap:3px;"></div>
+              </div>
+              <button id="btn-custom-grp" type="button" class="btn">✏️ Custom / Saved</button>
+              <button id="btn-rot" type="button" class="btn">🔄 Rotate Roles</button>
+            </div>
+            <div class="row">
+              <label class="chk"><input id="chk-ab" type="checkbox" checked /><span>A/B Split</span></label>
+              <label class="chk"><input id="chk-avoid-recent" type="checkbox" checked /><span id="avoid-lbl">Avoid recent</span></label>
+              <label class="chk"><input id="chk-scores" type="checkbox" /><span>Scores</span></label>
+              <button id="btn-score-rst" type="button" class="btn hidden" title="Reset group scores">Reset Scores</button>
+              <label class="chk"><input id="chk-norep" type="checkbox" checked /><span id="norep-lbl">No repeats</span></label>
+              <button id="btn-rst-pool" type="button" class="btn">Reset Pool</button>
+              <button id="btn-print" type="button" class="btn" title="Print Groups" aria-label="Print groups">🖨 Print</button>
+              <button id="btn-print-tents" type="button" class="btn" title="Print foldable Table Tents" aria-label="Print foldable table tents">⛺ Table Tents</button>
+            </div>
           </div>
-          <button id="btn-make" type="button" class="btn btn-primary btn-make">Make Groups of 4</button>
-          <button id="btn-custom-grp" type="button" class="btn">✏️ Custom / Saved</button>
-          <button id="btn-rot" type="button" class="btn">🔄 Rotate Roles</button>
         </div>
-        <div class="row">
-          <label class="chk"><input id="chk-ab" type="checkbox" checked /><span>A/B Split</span></label>
-          <label class="chk"><input id="chk-avoid-recent" type="checkbox" checked /><span id="avoid-lbl">Avoid recent</span></label>
-          <label class="chk"><input id="chk-scores" type="checkbox" /><span>Scores</span></label>
-          <span id="score-leader" class="leader-badge hidden" aria-live="polite"></span>
-          <button id="btn-score-rst" type="button" class="btn hidden" title="Reset group scores">Reset Scores</button>
-          <label class="chk"><input id="chk-norep" type="checkbox" checked /><span id="norep-lbl">No repeats</span></label>
-          <button id="btn-rst-pool" type="button" class="btn">Reset Pool</button>
-          <button id="btn-print" type="button" class="btn" title="Print Groups" aria-label="Print groups">🖨 Print</button>
-          <button id="btn-print-tents" type="button" class="btn" title="Print foldable Table Tents" aria-label="Print foldable table tents">⛺ Table Tents</button>
-          <button id="btn-pick-stu" type="button" class="btn btn-indigo">🎯 Pick Participant</button>
-          <button id="btn-pick-grp" type="button" class="btn btn-amber">🎲 Pick Random Group</button>
+      </div>
+
+      <div class="card bar picker-bar">
+        <div class="picker-bar-main">
+          <button id="btn-make" type="button" class="btn btn-primary btn-lg btn-make">Make Groups of 4</button>
+          <button id="btn-pick-stu" type="button" class="btn btn-indigo btn-lg">🎯 Pick Participant</button>
+          <button id="btn-pick-grp" type="button" class="btn btn-amber btn-lg">🎲 Pick Random Group</button>
         </div>
+        <span id="score-leader" class="leader-badge hidden" aria-live="polite"></span>
       </div>
 
       <h2 id="print-title" class="print-only"></h2>
@@ -1750,8 +1796,9 @@
         <button type="button" class="btn" data-ag-preset="class">📖 50m Class Period</button>
       </div>
       <div id="ag-editor-rows" style="display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;"></div>
-      <div>
+      <div class="row-between">
         <button id="btn-ag-add" type="button" class="btn">+ Add Block</button>
+        <span id="ag-total" class="pill" aria-live="polite">Total: 0m</span>
       </div>
       <div class="row-between" style="padding-top:6px;border-top:1px solid var(--border);gap:8px;flex-wrap:wrap;">
         <div class="row" style="gap:12px;">
@@ -1938,22 +1985,22 @@
     };
     const AGENDA_PRESETS = {
       workshop: [
-        { label: 'Welcome & Prompt', sec: 180 },
-        { label: 'Breakout Discussion', sec: 600 },
-        { label: 'Table Share-Out', sec: 300 },
+        { label: 'Welcome & Prompt', sec: 300 },
+        { label: 'Breakout Discussion', sec: 900 },
+        { label: 'Table Share-Out', sec: 420 },
         { label: 'Key Takeaways', sec: 180 },
       ],
       sync: [
         { label: 'Check-In', sec: 300 },
         { label: 'Status Round', sec: 600 },
-        { label: 'Deep Dive', sec: 900 },
-        { label: 'Action Items', sec: 300 },
+        { label: 'Deep Dive', sec: 1320 },
+        { label: 'Action Items', sec: 480 },
       ],
       class: [
         { label: 'Warm-Up', sec: 300 },
-        { label: 'Mini-Lesson', sec: 600 },
-        { label: 'Team Practice', sec: 900 },
-        { label: 'Wrap-Up & Exit', sec: 300 },
+        { label: 'Mini-Lesson', sec: 900 },
+        { label: 'Team Practice', sec: 1380 },
+        { label: 'Wrap-Up & Exit', sec: 420 },
       ],
     };
 
@@ -3807,10 +3854,18 @@
       toast(`${blk.label} (${fmtDurShort(blk.sec)})`);
     }
 
+    function updateAgendaTotal() {
+      const el = $('ag-total');
+      if (!el) return;
+      const totalSec = agDraft.reduce((sum, b) => sum + (Number(b.sec) || 0), 0);
+      el.textContent = `Total: ${fmtDurShort(totalSec)}`;
+    }
+
     function renderAgendaEditor() {
       const host = $('ag-editor-rows');
       if (!agDraft.length) {
         host.innerHTML = '<div class="muted" style="font-size:13px;padding:8px 0;">No agenda blocks yet — pick a preset above or click <strong>+ Add Block</strong>.</div>';
+        updateAgendaTotal();
         return;
       }
       host.innerHTML = agDraft.map((blk, i) => `
@@ -3823,14 +3878,20 @@
       host.querySelectorAll('[data-ag-lbl]').forEach((inp) => inp.addEventListener('change', () => {
         agDraft[Number(inp.getAttribute('data-ag-lbl'))].label = inp.value.trim().slice(0, 48) || 'Block';
       }));
-      host.querySelectorAll('[data-ag-min]').forEach((inp) => inp.addEventListener('change', () => {
-        const mins = Math.max(0.2, Math.min(60, Number(inp.value) || 1));
-        agDraft[Number(inp.getAttribute('data-ag-min'))].sec = Math.max(10, Math.min(3600, Math.round(mins * 60)));
-      }));
+      host.querySelectorAll('[data-ag-min]').forEach((inp) => {
+        const syncMin = () => {
+          const mins = Math.max(0.2, Math.min(60, Number(inp.value) || 1));
+          agDraft[Number(inp.getAttribute('data-ag-min'))].sec = Math.max(10, Math.min(3600, Math.round(mins * 60)));
+          updateAgendaTotal();
+        };
+        inp.addEventListener('input', syncMin);
+        inp.addEventListener('change', syncMin);
+      });
       host.querySelectorAll('[data-ag-del]').forEach((b) => b.addEventListener('click', () => {
         agDraft.splice(Number(b.getAttribute('data-ag-del')), 1);
         renderAgendaEditor();
       }));
+      updateAgendaTotal();
     }
 
     function openAgendaModal() {
@@ -4055,10 +4116,22 @@
       $('norep-lbl').textContent = S.noRepeats ? `No repeats (${S.stuPool.length || cnt} left)` : 'No repeats';
     }
 
+    function updateGroupSettingsSummary() {
+      const el = $('gset-lbl');
+      if (!el) return;
+      const cls = getCls();
+      const size = cls ? (cls.groupSize || 4) : 4;
+      const parts = [`Size ${size}`, `A/B ${S.abSplit ? 'On' : 'Off'}`];
+      if (S.avoidRecent) parts.push('Avoid Recent');
+      if (S.showScores) parts.push('Scores On');
+      el.textContent = `⚙️ Group Settings · ${parts.join(' · ')}`;
+    }
+
     function updateAvoidLabel() {
       const cls = getCls();
       const histLen = cls && Array.isArray(cls.recentHistory) ? cls.recentHistory.length : 0;
       $('avoid-lbl').textContent = (S.avoidRecent && histLen) ? `Avoid recent (${histLen})` : 'Avoid recent';
+      updateGroupSettingsSummary();
     }
 
     function pairKey(a, b) {
@@ -4599,6 +4672,9 @@
           $('setup-body').classList.add('hidden');
           $('setup-chev').textContent = '▸';
           $('btn-setup').setAttribute('aria-expanded', 'false');
+          $('gset-body').classList.add('hidden');
+          $('gset-chev').textContent = '▸';
+          $('btn-gset').setAttribute('aria-expanded', 'false');
         }
         if (isSplit || isG) renderGrid();
       };
@@ -4927,6 +5003,11 @@
         $('setup-chev').textContent = h ? '▸' : '▾';
         $('btn-setup').setAttribute('aria-expanded', String(!h));
       });
+      $('btn-gset').addEventListener('click', () => {
+        const h = $('gset-body').classList.toggle('hidden');
+        $('gset-chev').textContent = h ? '▸' : '▾';
+        $('btn-gset').setAttribute('aria-expanded', String(!h));
+      });
       $('btn-all-pres').addEventListener('click', () => {
         const cls = getCls();
         const wasAbsent = cls.students.filter((s) => !s.present).map((s) => s.name);
@@ -5011,7 +5092,7 @@
       });
       $('btn-print-tents').addEventListener('click', printTableTents);
       $('chk-avoid-recent').addEventListener('change', (e) => { S.avoidRecent = e.target.checked; saveStore(); updateAvoidLabel(); });
-      $('chk-scores').addEventListener('change', (e) => { S.showScores = e.target.checked; saveStore(); renderGrid(); });
+      $('chk-scores').addEventListener('change', (e) => { S.showScores = e.target.checked; saveStore(); updateGroupSettingsSummary(); renderGrid(); });
       $('btn-score-rst').addEventListener('click', () => {
         const cls = getCls();
         if (!cls) return;
@@ -5109,7 +5190,7 @@
         toast(`Saved "${name}"`);
       });
       $('btn-rot').addEventListener('click', () => { if (!S.groups.length) { toast('Make groups first'); return; } S.roleOff++; renderGrid(); });
-      $('chk-ab').addEventListener('change', (e) => { S.abSplit = e.target.checked; saveStore(); if (S.groups.length) renderGrid(); });
+      $('chk-ab').addEventListener('change', (e) => { S.abSplit = e.target.checked; saveStore(); updateGroupSettingsSummary(); if (S.groups.length) renderGrid(); });
       $('chk-norep').addEventListener('change', (e) => { S.noRepeats = e.target.checked; saveStore(); updateNoRep(); });
       $('btn-rst-pool').addEventListener('click', () => { S.stuPool = []; S.grpPool = []; updateNoRep(); toast('No-repeats pool reset'); });
       $('btn-pick-stu').addEventListener('click', pickStudent);
